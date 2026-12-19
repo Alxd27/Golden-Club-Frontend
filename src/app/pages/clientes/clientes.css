@@ -1,0 +1,511 @@
+/* =========================================
+   PÁGINA CLIENTES
+   ========================================= */
+
+.clientes-page {
+  padding: 30px;
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+
+/* =========================================
+   ENCABEZADO
+   ========================================= */
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: 30px;
+  color: #222;
+}
+
+.page-header p {
+  margin: 6px 0 0;
+  color: #777;
+  font-size: 14px;
+}
+
+.btn-primary {
+  background: #d4af37;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.btn-primary:hover {
+  background: #b8941f;
+  transform: translateY(-1px);
+}
+
+
+/* =========================================
+   ESTADÍSTICAS
+   ========================================= */
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.stat-card {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+}
+
+.stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: #f8f1d8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 23px;
+}
+
+.stat-label {
+  display: block;
+  color: #777;
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+
+.stat-value {
+  display: block;
+  font-size: 25px;
+  color: #222;
+}
+
+
+/* =========================================
+   FORMULARIO
+   ========================================= */
+
+.formulario-container {
+  background: white;
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 25px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+.formulario-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.formulario-header h2 {
+  margin: 0;
+  color: #222;
+}
+
+.formulario-header p {
+  margin: 5px 0 0;
+  color: #777;
+  font-size: 14px;
+}
+
+.btn-cerrar {
+  border: none;
+  background: transparent;
+  font-size: 22px;
+  cursor: pointer;
+  color: #777;
+  width: 35px;
+  height: 35px;
+  border-radius: 6px;
+}
+
+.btn-cerrar:hover {
+  background: #f3f3f3;
+  color: #222;
+}
+
+.formulario-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px 25px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.form-group label {
+  font-weight: 600;
+  color: #444;
+  font-size: 14px;
+}
+
+.form-group input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 7px;
+  font-size: 14px;
+  outline: none;
+  transition: 0.2s;
+}
+
+.form-group input:focus {
+  border-color: #d4af37;
+  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.12);
+}
+
+.formulario-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.btn-cancelar,
+.btn-guardar {
+  padding: 11px 20px;
+  border-radius: 7px;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.btn-cancelar {
+  background: #eee;
+  color: #444;
+}
+
+.btn-cancelar:hover {
+  background: #ddd;
+}
+
+.btn-guardar {
+  background: #d4af37;
+  color: white;
+}
+
+.btn-guardar:hover {
+  background: #b8941f;
+}
+
+
+/* =========================================
+   TARJETA DE CLIENTES
+   ========================================= */
+
+.clientes-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+}
+
+
+/* =========================================
+   CABECERA DE LA TABLA
+   ========================================= */
+
+.table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 25px;
+  border-bottom: 1px solid #eee;
+  gap: 20px;
+}
+
+.table-header h2 {
+  margin: 0;
+  font-size: 19px;
+  color: #222;
+}
+
+.table-header p {
+  margin: 5px 0 0;
+  color: #888;
+  font-size: 13px;
+}
+
+
+/* =========================================
+   BUSCADOR
+   ========================================= */
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 9px 12px;
+  width: 280px;
+  background: white;
+}
+
+.search-box span {
+  font-size: 15px;
+}
+
+.search-box input {
+  border: none;
+  outline: none;
+  width: 100%;
+  font-size: 14px;
+}
+
+
+/* =========================================
+   TABLA
+   ========================================= */
+
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+thead {
+  background: #fafafa;
+}
+
+th {
+  text-align: left;
+  padding: 15px 20px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #777;
+  font-weight: 700;
+  border-bottom: 1px solid #eee;
+}
+
+td {
+  padding: 16px 20px;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 14px;
+  color: #444;
+  vertical-align: middle;
+}
+
+/* Anchos de columnas */
+
+th:nth-child(1),
+td:nth-child(1) {
+  width: 7%;
+}
+
+th:nth-child(2),
+td:nth-child(2) {
+  width: 28%;
+}
+
+th:nth-child(3),
+td:nth-child(3) {
+  width: 16%;
+}
+
+th:nth-child(4),
+td:nth-child(4) {
+  width: 22%;
+}
+
+th:nth-child(5),
+td:nth-child(5) {
+  width: 13%;
+}
+
+th:nth-child(6),
+td:nth-child(6) {
+  width: 14%;
+}
+
+
+/* Hover de filas */
+
+tbody tr:hover {
+  background: #fcfcfc;
+}
+
+
+/* =========================================
+   NOMBRE DEL CLIENTE
+   ========================================= */
+
+.cliente-nombre {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  border-radius: 50%;
+  background: #d4af37;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.cliente-nombre strong {
+  display: block;
+  color: #222;
+  font-size: 14px;
+}
+
+.cliente-nombre small {
+  display: block;
+  color: #999;
+  margin-top: 3px;
+  font-size: 12px;
+}
+
+
+/* =========================================
+   ESTADOS
+   ========================================= */
+
+.active,
+.inactive {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.active {
+  background: #e7f7ed;
+  color: #218838;
+}
+
+.inactive {
+  background: #fbe8e8;
+  color: #c62828;
+}
+
+
+/* =========================================
+   BOTONES DE ACCIONES
+   ========================================= */
+
+.btn-action {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 16px;
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  margin-right: 4px;
+  transition: 0.2s;
+}
+
+.btn-action:hover {
+  background: #f1f1f1;
+}
+
+
+/* =========================================
+   TABLA VACÍA
+   ========================================= */
+
+.empty {
+  text-align: center;
+  padding: 45px 20px;
+  color: #999;
+  font-size: 14px;
+}
+
+
+/* =========================================
+   RESPONSIVE
+   ========================================= */
+
+@media (max-width: 1000px) {
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .table-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .search-box {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+}
+
+
+@media (max-width: 700px) {
+
+  .clientes-page {
+    padding: 20px;
+  }
+
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
+
+  .btn-primary {
+    width: 100%;
+  }
+
+  .formulario-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .formulario-actions {
+    flex-direction: column;
+  }
+
+  .btn-cancelar,
+  .btn-guardar {
+    width: 100%;
+  }
+
+  table {
+    min-width: 850px;
+  }
+
+}

@@ -1,0 +1,360 @@
+<div class="clientes-page">
+
+  <!-- ENCABEZADO -->
+  <div class="page-header">
+
+    <div>
+      <h1>Clientes</h1>
+      <p>Gestiona los clientes de Golden Club</p>
+    </div>
+
+    <button
+      class="btn-primary"
+      (click)="abrirFormulario()">
+      + Nuevo cliente
+    </button>
+
+  </div>
+
+
+  <!-- FORMULARIO NUEVO CLIENTE -->
+  @if (mostrarFormulario) {
+
+    <div class="formulario-container">
+
+      <div class="formulario-header">
+
+        <div>
+          <h2>Nuevo cliente</h2>
+          <p>Registra un nuevo cliente en Golden Club</p>
+        </div>
+
+        <button
+          type="button"
+          class="btn-cerrar"
+          (click)="cerrarFormulario()">
+          ✕
+        </button>
+
+      </div>
+
+
+      <div class="formulario-grid">
+
+        <!-- NOMBRE -->
+        <div class="form-group">
+
+          <label>Nombre</label>
+
+          <input
+            type="text"
+            [(ngModel)]="nuevoCliente.firstName"
+            placeholder="Ej. Juan">
+
+        </div>
+
+
+        <!-- APELLIDO -->
+        <div class="form-group">
+
+          <label>Apellido</label>
+
+          <input
+            type="text"
+            [(ngModel)]="nuevoCliente.lastName"
+            placeholder="Ej. Pérez">
+
+        </div>
+
+
+        <!-- DOCUMENTO -->
+        <div class="form-group">
+
+          <label>Cédula / Documento</label>
+
+          <input
+            type="text"
+            [(ngModel)]="nuevoCliente.documentNumber"
+            placeholder="Ej. 12345678">
+
+        </div>
+
+
+        <!-- TELÉFONO -->
+        <div class="form-group">
+
+          <label>Teléfono</label>
+
+          <input
+            type="text"
+            [(ngModel)]="nuevoCliente.phone"
+            placeholder="Ej. 70000000">
+
+        </div>
+
+
+        <!-- CORREO -->
+        <div class="form-group">
+
+          <label>Correo electrónico</label>
+
+          <input
+            type="email"
+            [(ngModel)]="nuevoCliente.email"
+            placeholder="Ej. correo@gmail.com">
+
+        </div>
+
+      </div>
+
+
+      <!-- BOTONES -->
+      <div class="formulario-actions">
+
+        <button
+          type="button"
+          class="btn-cancelar"
+          (click)="cerrarFormulario()">
+          Cancelar
+        </button>
+
+        <button
+          type="button"
+          class="btn-guardar"
+          (click)="guardarCliente()">
+          Guardar cliente
+        </button>
+
+      </div>
+
+    </div>
+
+  }
+
+
+  <!-- TARJETAS DE ESTADÍSTICAS -->
+  <div class="stats-grid">
+
+    <div class="stat-card">
+
+      <div class="stat-icon">
+        👥
+      </div>
+
+      <div>
+        <span class="stat-label">
+          Total clientes
+        </span>
+
+        <strong class="stat-value">
+          {{ totalClientes }}
+        </strong>
+      </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+      <div class="stat-icon">
+        ✅
+      </div>
+
+      <div>
+        <span class="stat-label">
+          Clientes activos
+        </span>
+
+        <strong class="stat-value">
+          {{ clientesActivos }}
+        </strong>
+      </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+      <div class="stat-icon">
+        ⭐
+      </div>
+
+      <div>
+        <span class="stat-label">
+          Clientes fidelizados
+        </span>
+
+        <strong class="stat-value">
+          {{ clientesFidelizados }}
+        </strong>
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- TABLA DE CLIENTES -->
+  <div class="clientes-card">
+
+    <!-- BUSCADOR -->
+    <div class="table-header">
+
+      <div>
+        <h2>Lista de clientes</h2>
+        <p>Clientes registrados en Golden Club</p>
+      </div>
+
+      <div class="search-box">
+
+        <span>🔍</span>
+
+        <input
+          type="text"
+          placeholder="Buscar cliente..."
+          (input)="buscarCliente($event)">
+
+      </div>
+
+    </div>
+
+
+    <!-- TABLA -->
+    <div class="table-container">
+
+      <table>
+
+        <thead>
+
+          <tr>
+
+            <th>ID</th>
+
+            <th>Nombre</th>
+
+            <th>Teléfono</th>
+
+            <th>Correo</th>
+
+            <th>Estado</th>
+
+            <th>Acciones</th>
+
+          </tr>
+
+        </thead>
+
+
+        <tbody>
+
+          @for (cliente of clientesFiltrados; track cliente.id) {
+
+            <tr>
+
+              <!-- ID -->
+              <td>
+                {{ cliente.id }}
+              </td>
+
+
+              <!-- NOMBRE -->
+              <td>
+
+                <div class="cliente-nombre">
+
+                  <div class="avatar">
+                    {{ cliente.firstName.charAt(0) }}
+                  </div>
+
+                  <div>
+
+                    <strong>
+                      {{ cliente.firstName }}
+                      {{ cliente.lastName }}
+                    </strong>
+
+                    <small>
+                      {{ cliente.documentNumber || 'Sin documento' }}
+                    </small>
+
+                  </div>
+
+                </div>
+
+              </td>
+
+
+              <!-- TELÉFONO -->
+              <td>
+                {{ cliente.phone || 'Sin teléfono' }}
+              </td>
+
+
+              <!-- CORREO -->
+              <td>
+                {{ cliente.email || 'Sin correo' }}
+              </td>
+
+
+              <!-- ESTADO -->
+              <td>
+
+                <span
+                  [class.active]="cliente.state === 'active'"
+                  [class.inactive]="cliente.state !== 'active'">
+
+                  {{ cliente.state }}
+
+                </span>
+
+              </td>
+
+
+              <!-- ACCIONES -->
+              <td>
+
+                <button
+                  class="btn-action"
+                  title="Editar">
+                  ✏️
+                </button>
+
+                <button
+                  class="btn-action"
+                  title="Eliminar">
+                  🗑️
+                </button>
+
+              </td>
+
+            </tr>
+
+          }
+
+
+          <!-- SIN CLIENTES -->
+          @if (clientesFiltrados.length === 0) {
+
+            <tr>
+
+              <td
+                colspan="6"
+                class="empty">
+
+                No hay clientes registrados
+
+              </td>
+
+            </tr>
+
+          }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+</div>
