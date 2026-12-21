@@ -10,40 +10,40 @@
 
   <nav class="menu">
 
-    <a href="#" class="menu-item active">
-      <span>📊</span>
-      <span>Dashboard</span>
-    </a>
+   <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="menu-item">
+  <span>📊</span>
+  <span>Dashboard</span>
+</a>
 
-    <a routerLink="/clientes" class="menu-item">
+    <a routerLink="/clientes" routerLinkActive="active" class="menu-item">
   <span>👥</span>
   <span>Clientes</span>
 </a>
-  <a routerLink="/espacios" class="menu-item">
+  <a routerLink="/espacios" routerLinkActive="active" class="menu-item">
   <span>🏟️</span>
   <span>Espacios</span>
 </a>
-   <a routerLink="/reservas" class="menu-item">
+   <a routerLink="/reservas" routerLinkActive="active" class="menu-item">
   <span>📅</span>
   <span>Reservas</span>
 </a>
 
-    <a routerLink="/eventos" class="menu-item">
+    <a routerLink="/eventos" routerLinkActive="active" class="menu-item">
   <span>🎉</span>
   <span>Eventos</span>
 </a>
 
-    <a routerLink="/bar" class="menu-item">
+    <a routerLink="/bar" routerLinkActive="active" class="menu-item">
   <span>🥤</span>
   <span>Bar</span>
 </a>
 
-   <a routerLink="/fidelizacion" class="menu-item">
+   <a routerLink="/fidelizacion" routerLinkActive="active" class="menu-item">
   <span>💳</span>
   <span>Fidelización</span>
 </a>
 
-   <a routerLink="/pagos" class="menu-item">
+   <a routerLink="/pagos" routerLinkActive="active" class="menu-item">
   <span>💰</span>
   <span>Pagos</span>
 </a>

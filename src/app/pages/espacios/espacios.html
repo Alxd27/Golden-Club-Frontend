@@ -62,47 +62,25 @@
 
           <label>Tipo de espacio</label>
 
-          <select [(ngModel)]="nuevoEspacio.type">
-
-            <option value="">Seleccionar tipo</option>
-            <option value="Fútbol 5">Fútbol 5</option>
-            <option value="Pádel">Pádel</option>
-            <option value="Vóley Playa">Vóley Playa</option>
-            <option value="Billar">Billar</option>
-            <option value="Parrillero">Parrillero</option>
-            <option value="Bar">Bar</option>
-
-          </select>
+         <select [(ngModel)]="nuevoEspacio.spaceTypeId">
+  <option [ngValue]="null">Seleccionar tipo</option>
+  @for (tipo of tipos; track tipo.id) {
+    <option [ngValue]="tipo.id">{{ tipo.name }}</option>
+  }
+</select>
 
         </div>
 
 
-        <!-- PRECIO -->
         <div class="form-group">
+  <label>Ubicación</label>
+  <input type="text" placeholder="Ej. Sector norte" [(ngModel)]="nuevoEspacio.location">
+</div>
 
-          <label>Precio por hora</label>
-
-          <input
-            type="number"
-            min="1"
-            placeholder="Ej. 100"
-            [(ngModel)]="nuevoEspacio.price">
-
-        </div>
-
-
-        <!-- DESCRIPCIÓN -->
-        <div class="form-group full-width">
-
-          <label>Descripción</label>
-
-          <textarea
-            rows="3"
-            placeholder="Descripción del espacio..."
-            [(ngModel)]="nuevoEspacio.description">
-          </textarea>
-
-        </div>
+<div class="form-group">
+  <label>Capacidad</label>
+  <input type="number" min="1" placeholder="Ej. 10" [(ngModel)]="nuevoEspacio.capacity">
+</div>
 
       </div>
 
@@ -214,8 +192,8 @@
               <th>ID</th>
               <th>Espacio</th>
               <th>Tipo</th>
-              <th>Descripción</th>
-              <th>Precio/hora</th>
+              <th>Ubicación</th>
+              <th>Capacidad</th>
               <th>Estado</th>
             </tr>
 
@@ -258,13 +236,13 @@
 
 
                 <td>
-                  {{ espacio.description || 'Sin descripción' }}
+                  {{ espacio.location || 'Sin ubicación' }}
                 </td>
 
 
                 <td>
                   <strong>
-                    Bs. {{ espacio.price }}
+                     {{ espacio.capacity ?? '-' }}
                   </strong>
                 </td>
 

@@ -1,21 +1,14 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { forkJoin, switchMap, of } from 'rxjs';
 import { ApiService } from '../../services/api.service';
 
-interface Cliente {
-  id: number;
-  firstName: string;
-  lastName: string;
-}
-
-interface Espacio {
-  id: number;
-  name: string;
-  type: string;
-  price: number;
-  state: string;
-}
+interface Cliente { id: number; firstName: string; lastName: string; }
+interface Espacio { id: number; spaceTypeId: number; name: string; type: string; }
+interface ReservaApi { id: number; customerId: number; reservationStatusId: number; startAt: string; endAt: string; }
+interface Asignacion { reservationId: number; spaceId: number; unitPrice: number; }
+interface Nombrado { id: number; name: string; }
 
 interface Reserva {
   id: number;
@@ -38,6 +31,13 @@ interface ReservaNueva {
   state: string;
 }
 
+function reservaVacia(): ReservaNueva {
+  return {
+    customerId: null, spaceId: null, reservationDate: '',
+    startTime: '', endTime: '', total: 0, state: 'pending'
+  };
+}
+
 @Component({
   selector: 'app-reservas',
   imports: [FormsModule, DatePipe],
@@ -45,26 +45,15 @@ interface ReservaNueva {
   styleUrl: './reservas.css'
 })
 export class Reservas implements OnInit {
+  private readonly api = inject(ApiService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   reservas: Reserva[] = [];
   reservasFiltradas: Reserva[] = [];
-
   clientes: Cliente[] = [];
   espacios: Espacio[] = [];
-
   mostrarFormulario = false;
-
-  nuevaReserva: ReservaNueva = {
-    customerId: null,
-    spaceId: null,
-    reservationDate: '',
-    startTime: '',
-    endTime: '',
-    total: 0,
-    state: 'pending'
-  };
-
-  constructor(private api: ApiService) {}
+  nuevaReserva = reservaVacia();
 
   ngOnInit(): void {
     this.cargarClientes();
@@ -72,88 +61,99 @@ export class Reservas implements OnInit {
     this.cargarReservas();
   }
 
-
   cargarClientes(): void {
     this.api.get<Cliente[]>('api/Customers').subscribe({
       next: (data) => {
         this.clientes = data;
-        console.log('✅ Clientes cargados para reservas:', data);
+        this.cdr.markForCheck();
       },
-      error: (error) => {
-        console.error('❌ Error al cargar clientes:', error);
-      }
+      error: (error) => console.error('❌ Error al cargar clientes:', error)
     });
   }
 
   cargarEspacios(): void {
-    this.api.get<Espacio[]>('api/Spaces').subscribe({
-      next: (data) => {
-        this.espacios = data;
-        console.log('✅ Espacios cargados para reservas:', data);
+    forkJoin({
+      tipos: this.api.get<Nombrado[]>('api/SpaceTypes'),
+      espacios: this.api.get<Espacio[]>('api/Spaces')
+    }).subscribe({
+      next: ({ tipos, espacios }) => {
+        this.espacios = espacios.map(e => ({
+          ...e,
+          type: tipos.find(t => t.id === e.spaceTypeId)?.name ?? ''
+        }));
+        this.cdr.markForCheck();
       },
-      error: (error) => {
-        console.error('❌ Error al cargar espacios:', error);
-      }
+      error: (error) => console.error('❌ Error al cargar espacios:', error)
     });
   }
 
   cargarReservas(): void {
-    this.api.get<Reserva[]>('api/Reservations').subscribe({
-      next: (data) => {
-        this.reservas = data;
-        this.reservasFiltradas = data;
-
-        console.log('✅ Reservas cargadas:', data);
+    forkJoin({
+      reservas: this.api.get<ReservaApi[]>('api/Reservations'),
+      asignaciones: this.api.get<Asignacion[]>('api/ReservationSpaces'),
+      estados: this.api.get<Nombrado[]>('api/ReservationStatuses')
+    }).subscribe({
+      next: ({ reservas, asignaciones, estados }) => {
+        this.reservas = reservas.map(r => {
+          const asignacion = asignaciones.find(a => a.reservationId === r.id);
+          return {
+            id: r.id,
+            customerId: r.customerId,
+            spaceId: asignacion?.spaceId ?? 0,
+            reservationDate: r.startAt,
+            startTime: this.hora(r.startAt),
+            endTime: this.hora(r.endAt),
+            total: asignacion?.unitPrice ?? 0,
+            state: estados.find(e => e.id === r.reservationStatusId)?.name ?? ''
+          };
+        });
+        this.reservasFiltradas = this.reservas;
+        this.cdr.markForCheck();
       },
-      error: (error) => {
-        console.error('❌ Error al cargar reservas:', error);
-      }
+      error: (error) => console.error('❌ Error al cargar reservas:', error)
     });
   }
+
+  private hora(fecha: string): string {
+    return new Date(fecha).toLocaleTimeString('es-BO', {
+      hour: '2-digit', minute: '2-digit', hour12: false
+    });
+  }
+
+  // Busca el estado por nombre y, si no existe, lo crea
+  private obtenerEstado(nombre: string) {
+    return this.api.get<Nombrado[]>('api/ReservationStatuses').pipe(
+      switchMap(estados => {
+        const estado = estados.find(e => e.name === nombre);
+        return estado
+          ? of(estado)
+          : this.api.post<Nombrado>('api/ReservationStatuses', {
+              name: nombre, description: null, state: 'active'
+            });
+      })
+    );
+  }
+
   obtenerNombreCliente(id: number): string {
-    const cliente = this.clientes.find(c => c.id === id);
-
-    if (!cliente) {
-      return `Cliente #${id}`;
-    }
-
-    return `${cliente.firstName} ${cliente.lastName}`;
+    const c = this.clientes.find(c => c.id === id);
+    return c ? `${c.firstName} ${c.lastName}` : `Cliente #${id}`;
   }
 
   obtenerNombreEspacio(id: number): string {
-    const espacio = this.espacios.find(e => e.id === id);
-
-    if (!espacio) {
-      return `Espacio #${id}`;
-    }
-
-    return espacio.name;
+    return this.espacios.find(e => e.id === id)?.name ?? `Espacio #${id}`;
   }
 
   obtenerTipoEspacio(id: number): string {
-    const espacio = this.espacios.find(e => e.id === id);
-
-    if (!espacio) {
-      return '';
-    }
-
-    return espacio.type;
+    return this.espacios.find(e => e.id === id)?.type ?? '';
   }
 
-
   buscarReserva(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const texto = input.value.toLowerCase();
-
-    this.reservasFiltradas = this.reservas.filter(reserva =>
-      String(reserva.id).includes(texto) ||
-      this.obtenerNombreCliente(reserva.customerId)
-        .toLowerCase()
-        .includes(texto) ||
-      this.obtenerNombreEspacio(reserva.spaceId)
-        .toLowerCase()
-        .includes(texto) ||
-      reserva.state.toLowerCase().includes(texto)
+    const texto = (event.target as HTMLInputElement).value.toLowerCase();
+    this.reservasFiltradas = this.reservas.filter(r =>
+      String(r.id).includes(texto) ||
+      this.obtenerNombreCliente(r.customerId).toLowerCase().includes(texto) ||
+      this.obtenerNombreEspacio(r.spaceId).toLowerCase().includes(texto) ||
+      r.state.toLowerCase().includes(texto)
     );
   }
 
@@ -163,98 +163,74 @@ export class Reservas implements OnInit {
 
   cerrarFormulario(): void {
     this.mostrarFormulario = false;
-
-    this.nuevaReserva = {
-      customerId: null,
-      spaceId: null,
-      reservationDate: '',
-      startTime: '',
-      endTime: '',
-      total: 0,
-      state: 'pending'
-    };
+    this.nuevaReserva = reservaVacia();
   }
-
-
 
   seleccionarEspacio(): void {
-    const espacio = this.espacios.find(
-      e => e.id === this.nuevaReserva.spaceId
-    );
-
-    if (espacio) {
-      console.log('🏟️ Espacio seleccionado:', espacio);
-      console.log('💰 Precio por hora:', espacio.price);
-
-    
-      this.nuevaReserva.total = espacio.price;
-    }
+    // El total se escribe a mano porque el espacio no tiene precio
   }
+
   guardarReserva(): void {
+    const n = this.nuevaReserva;
 
-    console.log('🔥 SE EJECUTÓ guardarReserva()');
-    console.log('📤 Datos enviados:', this.nuevaReserva);
-
-    if (
-      !this.nuevaReserva.customerId ||
-      !this.nuevaReserva.spaceId ||
-      !this.nuevaReserva.reservationDate ||
-      !this.nuevaReserva.startTime ||
-      !this.nuevaReserva.endTime ||
-      this.nuevaReserva.total <= 0
-    ) {
+    if (!n.customerId || !n.spaceId || !n.reservationDate ||
+        !n.startTime || !n.endTime || n.total <= 0) {
       alert('Completa todos los datos de la reserva.');
       return;
     }
 
-    this.api.post<Reserva, ReservaNueva>(
-      'api/Reservations',
-      this.nuevaReserva
+    const inicio = new Date(`${n.reservationDate}T${n.startTime}`);
+    const fin = new Date(`${n.reservationDate}T${n.endTime}`);
+
+    if (fin <= inicio) {
+      alert('La hora final debe ser mayor a la inicial.');
+      return;
+    }
+
+    this.obtenerEstado(n.state).pipe(
+      switchMap(estado =>
+        this.api.post<ReservaApi>('api/Reservations', {
+          customerId: n.customerId,
+          reservationStatusId: estado.id,
+          startAt: inicio.toISOString(),
+          endAt: fin.toISOString(),
+          notes: null
+        })
+      ),
+      switchMap(reserva =>
+        this.api.post('api/ReservationSpaces', {
+          reservationId: reserva.id,
+          spaceId: n.spaceId,
+          unitPrice: n.total
+        })
+      )
     ).subscribe({
-
-      next: (reservaCreada) => {
-
-        console.log('✅ RESERVA GUARDADA:', reservaCreada);
-
+      next: () => {
         alert('Reserva guardada correctamente 🎉');
-
         this.cerrarFormulario();
-
         this.cargarReservas();
+        this.cdr.markForCheck();
       },
-
       error: (error) => {
-
-        console.error('❌ ERROR AL GUARDAR RESERVA:', error);
-        console.error('📌 Status:', error.status);
-        console.error('📌 Respuesta:', error.error);
-
-        alert(
-          '❌ No se pudo guardar la reserva.\n' +
-          'Revisa la consola del navegador.'
-        );
+        console.error('❌ Error al guardar reserva:', error.status, error.error);
+        alert('No se pudo guardar la reserva. Revisa la consola.');
       }
     });
   }
+
   get totalReservas(): number {
     return this.reservas.length;
   }
 
   get reservasPendientes(): number {
-    return this.reservas.filter(
-      reserva => reserva.state.toLowerCase() === 'pending'
-    ).length;
+    return this.reservas.filter(r => r.state === 'pending').length;
   }
 
   get reservasConfirmadas(): number {
-    return this.reservas.filter(
-      reserva => reserva.state.toLowerCase() === 'confirmed'
-    ).length;
+    return this.reservas.filter(r => r.state === 'confirmed').length;
   }
 
   get reservasCanceladas(): number {
-    return this.reservas.filter(
-      reserva => reserva.state.toLowerCase() === 'cancelled'
-    ).length;
+    return this.reservas.filter(r => r.state === 'cancelled').length;
   }
 }
