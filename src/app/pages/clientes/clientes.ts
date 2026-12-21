@@ -3,240 +3,308 @@ import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
 
 interface Cliente {
-  id: number;
-  userId: number;
-  firstName: string;
-  lastName: string;
-  documentNumber: string;
-  phone: string;
-  email: string;
-  state: string;
+id: number;
+
+userId: number;
+
+firstName: string;
+
+lastName: string;
+
+documentNumber: string;
+
+phone: string;
+
+email: string;
+
+state: string;
+
 }
+
+
 
 interface ClienteNuevo {
-  userId: number | null;
-  firstName: string;
-  lastName: string;
-  documentNumber: string;
-  phone: string;
-  email: string;
-  state: string;
+
+userId: number | null;
+
+firstName: string;
+
+lastName: string;
+
+documentNumber: string;
+
+phone: string;
+
+email: string;
+
+state: string;
+
 }
 
+
+
 @Component({
-  selector: 'app-clientes',
-  imports: [FormsModule],
-  templateUrl: './clientes.html',
-  styleUrl: './clientes.css'
+
+selector: 'app-clientes',
+
+imports: [FormsModule],
+
+templateUrl: './clientes.html',
+
+styleUrl: './clientes.css'
+
 })
+
 export class Clientes implements OnInit {
 
-  clientes: Cliente[] = [];
-  clientesFiltrados: Cliente[] = [];
 
-  mostrarFormulario = false;
 
-  nuevoCliente: ClienteNuevo = {
-    userId: null,
-    firstName: '',
-    lastName: '',
-    documentNumber: '',
-    phone: '',
-    email: '',
-    state: 'active'
-  };
+clientes: Cliente[] = [];
 
-  constructor(private api: ApiService) {}
+clientesFiltrados: Cliente[] = [];
 
-  ngOnInit(): void {
-    this.cargarClientes();
-  }
 
-  // =========================================
-  // CARGAR CLIENTES
-  // =========================================
 
-  cargarClientes(): void {
+mostrarFormulario = false;
 
-    this.api.get<Cliente[]>('api/Customers').subscribe({
 
-      next: (data) => {
 
-        this.clientes = data;
-        this.clientesFiltrados = data;
+nuevoCliente: ClienteNuevo = {
 
-        console.log('✅ Clientes cargados:', data);
-      },
+userId: null,
 
-      error: (error) => {
+firstName: '',
 
-        console.error('❌ Error al cargar clientes:', error);
-      }
+lastName: '',
 
-    });
-  }
+documentNumber: '',
 
-  // =========================================
-  // BUSCAR CLIENTE
-  // =========================================
+phone: '',
 
-  buscarCliente(event: Event): void {
+email: '',
 
-    const input = event.target as HTMLInputElement;
-    const texto = input.value.toLowerCase();
+state: 'active'
 
-    this.clientesFiltrados = this.clientes.filter(cliente =>
-      cliente.firstName.toLowerCase().includes(texto) ||
-      cliente.lastName.toLowerCase().includes(texto) ||
-      (cliente.documentNumber ?? '').toLowerCase().includes(texto) ||
-      (cliente.email ?? '').toLowerCase().includes(texto)
-    );
-  }
+};
 
-  // =========================================
-  // ABRIR FORMULARIO
-  // =========================================
 
-  abrirFormulario(): void {
 
-    this.mostrarFormulario = true;
+constructor(private api: ApiService) {}
 
-  }
 
-  // =========================================
-  // CERRAR FORMULARIO
-  // =========================================
 
-  cerrarFormulario(): void {
+ngOnInit(): void {
 
-    this.mostrarFormulario = false;
+this.cargarClientes();
 
-    this.nuevoCliente = {
-      userId: null,
-      firstName: '',
-      lastName: '',
-      documentNumber: '',
-      phone: '',
-      email: '',
-      state: 'active'
-    };
+}
 
-  }
 
-  // =========================================
-  // GUARDAR CLIENTE
-  // =========================================
+cargarClientes(): void {
+this.api.get<Cliente[]>('api/Customers').subscribe({
 
-  guardarCliente(): void {
+next: (data) => {
+this.clientes = data;
 
-    console.log('🔥 SE EJECUTÓ guardarCliente()');
+this.clientesFiltrados = data;
 
-    console.log(
-      '📤 Datos que se enviarán al backend:',
-      this.nuevoCliente
-    );
+console.log('✅ Clientes cargados:', data);
 
-    // Validación
-    if (
-      !this.nuevoCliente.firstName ||
-      !this.nuevoCliente.lastName ||
-      !this.nuevoCliente.email
-    ) {
+},
 
-      alert('Completa nombre, apellido y correo.');
 
-      return;
-    }
 
-    // Enviar al backend
-    this.api.post<Cliente, ClienteNuevo>(
-      'api/Customers',
-      this.nuevoCliente
-    ).subscribe({
+error: (error) => {
 
-      // =====================================
-      // RESPUESTA EXITOSA
-      // =====================================
 
-      next: (clienteCreado) => {
 
-        console.log(
-          '✅ CLIENTE GUARDADO EN BACKEND:',
-          clienteCreado
-        );
+console.error('❌ Error al cargar clientes:', error);
 
-        alert('Cliente guardado correctamente 🎉');
+}
 
-        // Cerrar formulario
-        this.cerrarFormulario();
 
-        // Volver a consultar la base de datos
-        this.cargarClientes();
 
-      },
+});
 
-      // =====================================
-      // ERROR
-      // =====================================
+}
 
-      error: (error) => {
+buscarCliente(event: Event): void {
 
-        console.error(
-          '❌ ERROR AL GUARDAR CLIENTE:',
-          error
-        );
 
-        console.error(
-          '📌 Status:',
-          error.status
-        );
 
-        console.error(
-          '📌 Mensaje:',
-          error.error
-        );
+const input = event.target as HTMLInputElement;
 
-        alert(
-          '❌ No se pudo guardar el cliente.\n' +
-          'Revisa la consola del navegador.'
-        );
+const texto = input.value.toLowerCase();
 
-      }
 
-    });
 
-  }
+this.clientesFiltrados = this.clientes.filter(cliente =>
 
-  // =========================================
-  // TOTAL DE CLIENTES
-  // =========================================
+cliente.firstName.toLowerCase().includes(texto) ||
 
-  get totalClientes(): number {
+cliente.lastName.toLowerCase().includes(texto) ||
 
-    return this.clientes.length;
+(cliente.documentNumber ?? '').toLowerCase().includes(texto) ||
 
-  }
+(cliente.email ?? '').toLowerCase().includes(texto)
 
-  // =========================================
-  // CLIENTES ACTIVOS
-  // =========================================
+);
 
-  get clientesActivos(): number {
+}
 
-    return this.clientes.filter(cliente =>
-      cliente.state.toLowerCase() === 'active'
-    ).length;
+abrirFormulario(): void {
+this.mostrarFormulario = true;
+}
 
-  }
 
-  // =========================================
-  // CLIENTES FIDELIZADOS
-  // =========================================
+cerrarFormulario(): void {
 
-  get clientesFidelizados(): number {
+this.mostrarFormulario = false;
+this.nuevoCliente = {
 
-    return 0;
+userId: null,
 
-  }
+firstName: '',
 
+lastName: '',
+
+documentNumber: '',
+
+phone: '',
+
+email: '',
+
+state: 'active'
+
+};
+}
+guardarCliente(): void {
+
+console.log('🔥 SE EJECUTÓ guardarCliente()');
+
+console.log(
+
+'📤 Datos que se enviarán al backend:',
+
+this.nuevoCliente
+
+);
+
+if (
+
+!this.nuevoCliente.firstName ||
+
+!this.nuevoCliente.lastName ||
+
+!this.nuevoCliente.email
+
+) {
+
+
+
+alert('Completa nombre, apellido y correo.');
+
+
+
+return;
+
+}
+
+
+this.api.post<Cliente, ClienteNuevo>(
+
+'api/Customers',
+
+this.nuevoCliente
+
+).subscribe({
+
+next: (clienteCreado) => {
+
+
+
+console.log(
+
+'✅ CLIENTE GUARDADO EN BACKEND:',
+
+clienteCreado
+
+);
+
+
+
+alert('Cliente guardado correctamente 🎉');
+
+this.cerrarFormulario();
+
+
+this.cargarClientes();
+},
+
+error: (error) => {
+
+
+
+console.error(
+
+'❌ ERROR AL GUARDAR CLIENTE:',
+
+error
+
+);
+
+
+
+console.error(
+
+'📌 Status:',
+
+error.status
+
+);
+
+
+
+console.error(
+
+'📌 Mensaje:',
+
+error.error
+
+);
+
+
+alert(
+
+'❌ No se pudo guardar el cliente.\n' +
+
+'Revisa la consola del navegador.'
+
+);
+
+}
+
+});
+
+}
+get totalClientes(): number {
+return this.clientes.length;
+
+}
+
+get clientesActivos(): number {
+
+return this.clientes.filter(cliente =>
+
+cliente.state.toLowerCase() === 'active'
+
+).length;
+
+
+
+}
+
+get clientesFidelizados(): number {
+return 0;
+}
 }

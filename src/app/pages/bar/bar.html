@@ -1,0 +1,529 @@
+<div class="bar-page">
+
+  <!-- ENCABEZADO -->
+  <div class="page-header">
+
+    <div>
+
+      <h1>Bar</h1>
+
+      <p>
+        Gestiona los productos y bebidas de Golden Club
+      </p>
+
+    </div>
+
+    <button
+      class="btn-primary"
+      (click)="abrirFormulario()">
+
+      + Nuevo producto
+
+    </button>
+
+  </div>
+
+
+  <!-- FORMULARIO -->
+  @if (mostrarFormulario) {
+
+    <div class="form-card">
+
+      <div class="form-header">
+
+        <div>
+
+          <h2>Nuevo producto</h2>
+
+          <p>
+            Registra una bebida o producto para el bar
+          </p>
+
+        </div>
+
+        <button
+          class="btn-close"
+          (click)="cerrarFormulario()">
+
+          ×
+
+        </button>
+
+      </div>
+
+
+      <div class="form-grid">
+
+        <!-- NOMBRE -->
+        <div class="form-group">
+
+          <label>
+            Nombre del producto
+          </label>
+
+          <input
+            type="text"
+            placeholder="Ej. Coca Cola"
+            [(ngModel)]="nuevoProducto.name">
+
+        </div>
+
+
+        <!-- CATEGORÍA -->
+        <div class="form-group">
+
+          <label>
+            Categoría
+          </label>
+
+          <select
+            [(ngModel)]="nuevoProducto.category">
+
+            <option value="">
+              Seleccionar categoría
+            </option>
+
+            <option value="Gaseosas">
+              Gaseosas
+            </option>
+
+            <option value="Aguas">
+              Aguas
+            </option>
+
+            <option value="Jugos">
+              Jugos
+            </option>
+
+            <option value="Energizantes">
+              Energizantes
+            </option>
+
+            <option value="Snacks">
+              Snacks
+            </option>
+
+            <option value="Otros">
+              Otros
+            </option>
+
+          </select>
+
+        </div>
+
+
+        <!-- PRECIO -->
+        <div class="form-group">
+
+          <label>
+            Precio (Bs.)
+          </label>
+
+          <input
+            type="number"
+            min="0.01"
+            step="0.01"
+            [(ngModel)]="nuevoProducto.price">
+
+        </div>
+
+
+        <!-- STOCK -->
+        <div class="form-group">
+
+          <label>
+            Stock
+          </label>
+
+          <input
+            type="number"
+            min="0"
+            [(ngModel)]="nuevoProducto.stock">
+
+        </div>
+
+
+        <!-- ESTADO -->
+        <div class="form-group">
+
+          <label>
+            Estado
+          </label>
+
+          <select
+            [(ngModel)]="nuevoProducto.state">
+
+            <option value="active">
+              Activo
+            </option>
+
+            <option value="inactive">
+              Inactivo
+            </option>
+
+          </select>
+
+        </div>
+
+
+        <!-- DESCRIPCIÓN -->
+        <div class="form-group full-width">
+
+          <label>
+            Descripción
+          </label>
+
+          <textarea
+            rows="3"
+            placeholder="Descripción del producto..."
+            [(ngModel)]="nuevoProducto.description">
+          </textarea>
+
+        </div>
+
+      </div>
+
+
+      <!-- BOTONES -->
+      <div class="form-actions">
+
+        <button
+          class="btn-secondary"
+          (click)="cerrarFormulario()">
+
+          Cancelar
+
+        </button>
+
+        <button
+          class="btn-primary"
+          (click)="guardarProducto()">
+
+          Guardar producto
+
+        </button>
+
+      </div>
+
+    </div>
+
+  }
+
+
+  <!-- ESTADÍSTICAS -->
+  <div class="stats-grid">
+
+    <div class="stat-card">
+
+      <span class="stat-icon">
+        🥤
+      </span>
+
+      <div>
+
+        <span class="stat-label">
+          Total productos
+        </span>
+
+        <strong>
+          {{ totalProductos }}
+        </strong>
+
+      </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+      <span class="stat-icon">
+        ✅
+      </span>
+
+      <div>
+
+        <span class="stat-label">
+          Productos activos
+        </span>
+
+        <strong>
+          {{ productosActivos }}
+        </strong>
+
+      </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+      <span class="stat-icon">
+        📦
+      </span>
+
+      <div>
+
+        <span class="stat-label">
+          Stock total
+        </span>
+
+        <strong>
+          {{ stockTotal }}
+        </strong>
+
+      </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+      <span class="stat-icon">
+        ⚠️
+      </span>
+
+      <div>
+
+        <span class="stat-label">
+          Agotados
+        </span>
+
+        <strong>
+          {{ productosAgotados }}
+        </strong>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- TABLA -->
+  <div class="bar-card">
+
+    <div class="table-header">
+
+      <div>
+
+        <h2>
+          Productos del bar
+        </h2>
+
+        <p>
+          Consulta las bebidas y productos disponibles
+        </p>
+
+      </div>
+
+
+      <div class="search-box">
+
+        <span>
+          🔎
+        </span>
+
+        <input
+          type="text"
+          placeholder="Buscar producto..."
+          (input)="buscarProducto($event)">
+
+      </div>
+
+    </div>
+
+
+    @if (productosFiltrados.length > 0) {
+
+      <div class="table-container">
+
+        <table>
+
+          <thead>
+
+            <tr>
+
+              <th>ID</th>
+
+              <th>Producto</th>
+
+              <th>Categoría</th>
+
+              <th>Precio</th>
+
+              <th>Stock</th>
+
+              <th>Estado</th>
+
+            </tr>
+
+          </thead>
+
+
+          <tbody>
+
+            @for (
+              producto of productosFiltrados;
+              track producto.id
+            ) {
+
+              <tr>
+
+                <!-- ID -->
+                <td>
+
+                  #{{ producto.id }}
+
+                </td>
+
+
+                <!-- PRODUCTO -->
+                <td>
+
+                  <div class="producto-info">
+
+                    <div class="producto-icon">
+
+                      @if (producto.category === 'Gaseosas') {
+                        🥤
+                      } @else if (producto.category === 'Aguas') {
+                        💧
+                      } @else if (producto.category === 'Jugos') {
+                        🧃
+                      } @else if (producto.category === 'Energizantes') {
+                        ⚡
+                      } @else if (producto.category === 'Snacks') {
+                        🍿
+                      } @else {
+                        🛍️
+                      }
+
+                    </div>
+
+                    <div>
+
+                      <strong>
+                        {{ producto.name }}
+                      </strong>
+
+                      <small>
+                        {{ producto.description || 'Sin descripción' }}
+                      </small>
+
+                    </div>
+
+                  </div>
+
+                </td>
+
+
+                <!-- CATEGORÍA -->
+                <td>
+
+                  <span class="categoria">
+
+                    {{ producto.category }}
+
+                  </span>
+
+                </td>
+
+
+                <!-- PRECIO -->
+                <td>
+
+                  <strong>
+                    Bs. {{ producto.price }}
+                  </strong>
+
+                </td>
+
+
+                <!-- STOCK -->
+                <td>
+
+                  @if (producto.stock === 0) {
+
+                    <span class="stock agotado">
+                      Agotado
+                    </span>
+
+                  } @else if (producto.stock <= 5) {
+
+                    <span class="stock bajo">
+                      {{ producto.stock }} unidades
+                    </span>
+
+                  } @else {
+
+                    <span class="stock disponible">
+                      {{ producto.stock }} unidades
+                    </span>
+
+                  }
+
+                </td>
+
+
+                <!-- ESTADO -->
+                <td>
+
+                  <span
+                    class="estado"
+                    [class.active]="producto.state === 'active'"
+                    [class.inactive]="producto.state === 'inactive'">
+
+                    @if (producto.state === 'active') {
+                      Activo
+                    } @else {
+                      Inactivo
+                    }
+
+                  </span>
+
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    }
+
+    @else {
+
+      <div class="empty-state">
+
+        <div class="empty-icon">
+          🥤
+        </div>
+
+        <h3>
+          No hay productos registrados
+        </h3>
+
+        <p>
+          Cuando registres un producto,
+          aparecerá aquí.
+        </p>
+
+        <button
+          class="btn-primary"
+          (click)="abrirFormulario()">
+
+          + Agregar primer producto
+
+        </button>
+
+      </div>
+
+    }
+
+  </div>
+
+</div>

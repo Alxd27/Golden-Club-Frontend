@@ -1,0 +1,369 @@
+<div class="pagos-page">
+
+
+  <div class="page-header">
+
+    <div>
+      <h1>Pagos</h1>
+      <p>Gestiona los pagos y movimientos económicos de Golden Club</p>
+    </div>
+
+    <button class="btn-primary" (click)="abrirFormulario()">
+      + Nuevo pago
+    </button>
+
+  </div>
+
+  @if (mostrarFormulario) {
+
+    <div class="form-card">
+
+      <div class="form-header">
+        <div>
+          <h2>Registrar pago</h2>
+          <p>Ingresa los datos del pago realizado</p>
+        </div>
+
+        <button
+          class="btn-close"
+          (click)="cerrarFormulario()">
+          ✕
+        </button>
+      </div>
+
+
+      <div class="form-grid">
+
+
+        <div class="form-group">
+
+          <label>Cliente</label>
+
+          <input
+            type="text"
+            [(ngModel)]="nuevoPago.customerName"
+            placeholder="Nombre del cliente">
+
+        </div>
+
+
+   
+        <div class="form-group">
+
+          <label>ID del cliente</label>
+
+          <input
+            type="number"
+            [(ngModel)]="nuevoPago.customerId"
+            placeholder="Ej. 1">
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label>Monto</label>
+
+          <input
+            type="number"
+            [(ngModel)]="nuevoPago.amount"
+            min="0"
+            step="0.01"
+            placeholder="0.00">
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label>Método de pago</label>
+
+          <select [(ngModel)]="nuevoPago.paymentMethod">
+
+            <option value="Efectivo">
+              Efectivo
+            </option>
+
+            <option value="Tarjeta">
+              Tarjeta
+            </option>
+
+            <option value="Transferencia">
+              Transferencia
+            </option>
+
+            <option value="QR">
+              QR
+            </option>
+
+          </select>
+
+        </div>
+
+
+    
+        <div class="form-group">
+
+          <label>Fecha del pago</label>
+
+          <input
+            type="date"
+            [(ngModel)]="nuevoPago.paymentDate">
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label>Estado</label>
+
+          <select [(ngModel)]="nuevoPago.state">
+
+            <option value="completed">
+              Completado
+            </option>
+
+            <option value="pending">
+              Pendiente
+            </option>
+
+            <option value="cancelled">
+              Cancelado
+            </option>
+
+          </select>
+
+        </div>
+
+
+        <div class="form-group full-width">
+
+          <label>Descripción</label>
+
+          <textarea
+            [(ngModel)]="nuevoPago.description"
+            rows="3"
+            placeholder="Descripción del pago...">
+          </textarea>
+
+        </div>
+
+      </div>
+
+
+      <div class="form-actions">
+
+        <button
+          class="btn-secondary"
+          (click)="cerrarFormulario()">
+          Cancelar
+        </button>
+
+        <button
+          class="btn-primary"
+          (click)="guardarPago()">
+          Guardar pago
+        </button>
+
+      </div>
+
+    </div>
+
+  }
+
+
+  <div class="stats-grid">
+
+    <div class="stat-card">
+
+      <div class="stat-icon">💳</div>
+
+      <div>
+        <span>Total pagos</span>
+        <strong>{{ totalPagos }}</strong>
+      </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+      <div class="stat-icon">✅</div>
+
+      <div>
+        <span>Completados</span>
+        <strong>{{ pagosCompletados }}</strong>
+      </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+      <div class="stat-icon">⏳</div>
+
+      <div>
+        <span>Pendientes</span>
+        <strong>{{ pagosPendientes }}</strong>
+      </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+      <div class="stat-icon">💰</div>
+
+      <div>
+        <span>Ingresos</span>
+        <strong>Bs {{ totalIngresos | number:'1.2-2' }}</strong>
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="pagos-card">
+
+    <div class="table-header">
+
+      <div>
+        <h2>Registro de pagos</h2>
+        <p>Consulta los pagos realizados</p>
+      </div>
+
+      <div class="search-box">
+
+        <span>🔍</span>
+
+        <input
+          type="text"
+          placeholder="Buscar pago..."
+          (input)="buscarPago($event)">
+
+      </div>
+
+    </div>
+
+
+    @if (pagosFiltrados.length > 0) {
+
+      <div class="table-container">
+
+        <table>
+
+          <thead>
+
+            <tr>
+              <th>ID</th>
+              <th>Cliente</th>
+              <th>Monto</th>
+              <th>Método</th>
+              <th>Fecha</th>
+              <th>Descripción</th>
+              <th>Estado</th>
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            @for (pago of pagosFiltrados; track pago.id) {
+
+              <tr>
+
+                <td>
+                  <span class="id-badge">
+                    #{{ pago.id }}
+                  </span>
+                </td>
+
+                <td>
+                  <div class="cliente-info">
+
+                    <div class="cliente-avatar">
+                      {{ pago.customerName.charAt(0).toUpperCase() }}
+                    </div>
+
+                    <span>
+                      {{ pago.customerName }}
+                    </span>
+
+                  </div>
+                </td>
+
+                <td>
+                  <strong class="monto">
+                    Bs {{ pago.amount | number:'1.2-2' }}
+                  </strong>
+                </td>
+
+                <td>
+                  <span class="metodo">
+                    {{ pago.paymentMethod }}
+                  </span>
+                </td>
+
+                <td>
+                  {{ pago.paymentDate | date:'dd/MM/yyyy' }}
+                </td>
+
+                <td>
+                  {{ pago.description || 'Sin descripción' }}
+                </td>
+
+                <td>
+
+                  <span
+                    class="estado"
+                    [class.completed]="pago.state.toLowerCase() === 'completed'"
+                    [class.pending]="pago.state.toLowerCase() === 'pending'"
+                    [class.cancelled]="pago.state.toLowerCase() === 'cancelled'">
+
+                    @if (pago.state.toLowerCase() === 'completed') {
+                      Completado
+                    } @else if (pago.state.toLowerCase() === 'pending') {
+                      Pendiente
+                    } @else {
+                      Cancelado
+                    }
+
+                  </span>
+
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    } @else {
+
+      <div class="empty-state">
+
+        <div class="empty-icon">💳</div>
+
+        <h3>No hay pagos registrados</h3>
+
+        <p>
+          Todavía no existen pagos registrados en Golden Club.
+        </p>
+
+        <button
+          class="btn-primary"
+          (click)="abrirFormulario()">
+          Registrar primer pago
+        </button>
+
+      </div>
+
+    }
+
+  </div>
+
+</div>

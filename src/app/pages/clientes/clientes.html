@@ -1,6 +1,5 @@
 <div class="clientes-page">
 
-  <!-- ENCABEZADO -->
   <div class="page-header">
 
     <div>
@@ -15,9 +14,6 @@
     </button>
 
   </div>
-
-
-  <!-- FORMULARIO NUEVO CLIENTE -->
   @if (mostrarFormulario) {
 
     <div class="formulario-container">
@@ -40,8 +36,6 @@
 
 
       <div class="formulario-grid">
-
-        <!-- NOMBRE -->
         <div class="form-group">
 
           <label>Nombre</label>
@@ -53,8 +47,6 @@
 
         </div>
 
-
-        <!-- APELLIDO -->
         <div class="form-group">
 
           <label>Apellido</label>
@@ -67,7 +59,6 @@
         </div>
 
 
-        <!-- DOCUMENTO -->
         <div class="form-group">
 
           <label>Cédula / Documento</label>
@@ -80,7 +71,7 @@
         </div>
 
 
-        <!-- TELÉFONO -->
+      
         <div class="form-group">
 
           <label>Teléfono</label>
@@ -92,8 +83,6 @@
 
         </div>
 
-
-        <!-- CORREO -->
         <div class="form-group">
 
           <label>Correo electrónico</label>
@@ -107,8 +96,6 @@
 
       </div>
 
-
-      <!-- BOTONES -->
       <div class="formulario-actions">
 
         <button
@@ -130,9 +117,6 @@
     </div>
 
   }
-
-
-  <!-- TARJETAS DE ESTADÍSTICAS -->
   <div class="stats-grid">
 
     <div class="stat-card">
@@ -193,11 +177,8 @@
 
   </div>
 
-
-  <!-- TABLA DE CLIENTES -->
   <div class="clientes-card">
 
-    <!-- BUSCADOR -->
     <div class="table-header">
 
       <div>
@@ -218,8 +199,6 @@
 
     </div>
 
-
-    <!-- TABLA -->
     <div class="table-container">
 
       <table>
@@ -251,13 +230,10 @@
 
             <tr>
 
-              <!-- ID -->
               <td>
                 {{ cliente.id }}
               </td>
 
-
-              <!-- NOMBRE -->
               <td>
 
                 <div class="cliente-nombre">
@@ -283,20 +259,13 @@
 
               </td>
 
-
-              <!-- TELÉFONO -->
               <td>
                 {{ cliente.phone || 'Sin teléfono' }}
               </td>
 
-
-              <!-- CORREO -->
               <td>
                 {{ cliente.email || 'Sin correo' }}
               </td>
-
-
-              <!-- ESTADO -->
               <td>
 
                 <span
@@ -309,8 +278,6 @@
 
               </td>
 
-
-              <!-- ACCIONES -->
               <td>
 
                 <button
@@ -331,8 +298,6 @@
 
           }
 
-
-          <!-- SIN CLIENTES -->
           @if (clientesFiltrados.length === 0) {
 
             <tr>

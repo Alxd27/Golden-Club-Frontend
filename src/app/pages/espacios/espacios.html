@@ -1,0 +1,328 @@
+
+<div class="espacios-page">
+
+  <!-- ENCABEZADO -->
+  <div class="page-header">
+
+    <div>
+      <h1>Espacios</h1>
+      <p>Gestiona los espacios deportivos de Golden Club</p>
+    </div>
+
+    <button
+      type="button"
+      class="btn-primary"
+      (click)="abrirFormulario()">
+      <span>+</span>
+      Nuevo espacio
+    </button>
+
+  </div>
+
+
+  <!-- FORMULARIO -->
+  @if (mostrarFormulario) {
+
+    <div class="form-card">
+
+      <div class="form-header">
+
+        <div>
+          <h2>Nuevo espacio</h2>
+          <p>Registra un nuevo espacio en Golden Club</p>
+        </div>
+
+        <button
+          type="button"
+          class="btn-cerrar"
+          (click)="cerrarFormulario()">
+          ✕
+        </button>
+
+      </div>
+
+
+      <div class="form-grid">
+
+        <!-- NOMBRE -->
+        <div class="form-group">
+
+          <label>Nombre del espacio</label>
+
+          <input
+            type="text"
+            placeholder="Ej. Cancha Fútbol 5"
+            [(ngModel)]="nuevoEspacio.name">
+
+        </div>
+
+
+        <!-- TIPO -->
+        <div class="form-group">
+
+          <label>Tipo de espacio</label>
+
+          <select [(ngModel)]="nuevoEspacio.type">
+
+            <option value="">Seleccionar tipo</option>
+            <option value="Fútbol 5">Fútbol 5</option>
+            <option value="Pádel">Pádel</option>
+            <option value="Vóley Playa">Vóley Playa</option>
+            <option value="Billar">Billar</option>
+            <option value="Parrillero">Parrillero</option>
+            <option value="Bar">Bar</option>
+
+          </select>
+
+        </div>
+
+
+        <!-- PRECIO -->
+        <div class="form-group">
+
+          <label>Precio por hora</label>
+
+          <input
+            type="number"
+            min="1"
+            placeholder="Ej. 100"
+            [(ngModel)]="nuevoEspacio.price">
+
+        </div>
+
+
+        <!-- DESCRIPCIÓN -->
+        <div class="form-group full-width">
+
+          <label>Descripción</label>
+
+          <textarea
+            rows="3"
+            placeholder="Descripción del espacio..."
+            [(ngModel)]="nuevoEspacio.description">
+          </textarea>
+
+        </div>
+
+      </div>
+
+
+      <!-- BOTONES -->
+
+      <div class="form-actions">
+
+        <button
+          type="button"
+          class="btn-cancelar"
+          (click)="cerrarFormulario()">
+          Cancelar
+        </button>
+
+        <button
+          type="button"
+          class="btn-guardar"
+          (click)="guardarEspacio()">
+          Guardar espacio
+        </button>
+
+      </div>
+
+    </div>
+
+  }
+
+
+  <!-- ESTADÍSTICAS -->
+
+  <div class="stats-grid">
+
+    <div class="stat-card">
+
+      <div class="stat-icon">🏟️</div>
+
+      <div>
+        <span>Total espacios</span>
+        <strong>{{ totalEspacios }}</strong>
+      </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+      <div class="stat-icon">✅</div>
+
+      <div>
+        <span>Espacios activos</span>
+        <strong>{{ espaciosActivos }}</strong>
+      </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+      <div class="stat-icon">📅</div>
+
+      <div>
+        <span>Disponibles</span>
+        <strong>{{ espaciosDisponibles }}</strong>
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- LISTA -->
+
+  <div class="espacios-card">
+
+    <div class="table-header">
+
+      <div>
+        <h2>Lista de espacios</h2>
+        <p>Espacios registrados en Golden Club</p>
+      </div>
+
+
+      <div class="search-box">
+
+        <span>🔍</span>
+
+        <input
+          type="text"
+          placeholder="Buscar espacio..."
+          (input)="buscarEspacio($event)">
+
+      </div>
+
+    </div>
+
+
+    <!-- TABLA -->
+
+    @if (espaciosFiltrados.length > 0) {
+
+      <div class="table-container">
+
+        <table>
+
+          <thead>
+
+            <tr>
+              <th>ID</th>
+              <th>Espacio</th>
+              <th>Tipo</th>
+              <th>Descripción</th>
+              <th>Precio/hora</th>
+              <th>Estado</th>
+            </tr>
+
+          </thead>
+
+
+          <tbody>
+
+            @for (espacio of espaciosFiltrados; track espacio.id) {
+
+              <tr>
+
+                <td>
+                  #{{ espacio.id }}
+                </td>
+
+
+                <td>
+
+                  <div class="espacio-nombre">
+
+                    <div class="avatar">
+                      🏟️
+                    </div>
+
+                    <strong>
+                      {{ espacio.name }}
+                    </strong>
+
+                  </div>
+
+                </td>
+
+
+                <td>
+                  <span class="tipo-badge">
+                    {{ espacio.type }}
+                  </span>
+                </td>
+
+
+                <td>
+                  {{ espacio.description || 'Sin descripción' }}
+                </td>
+
+
+                <td>
+                  <strong>
+                    Bs. {{ espacio.price }}
+                  </strong>
+                </td>
+
+
+                <td>
+
+                  <span
+                    class="estado"
+                    [class.active]="espacio.state.toLowerCase() === 'active'"
+                    [class.inactive]="espacio.state.toLowerCase() !== 'active'">
+
+                    {{
+                      espacio.state.toLowerCase() === 'active'
+                        ? 'Activo'
+                        : 'Inactivo'
+                    }}
+
+                  </span>
+
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    }
+
+    @else {
+
+      <div class="empty-state">
+
+        <div class="empty-icon">
+          🏟️
+        </div>
+
+        <h3>No hay espacios registrados</h3>
+
+        <p>
+          Todavía no existen espacios registrados en Golden Club.
+        </p>
+
+        <button
+          type="button"
+          class="btn-primary"
+          (click)="abrirFormulario()">
+          + Registrar primer espacio
+        </button>
+
+      </div>
+
+    }
+
+  </div>
+
+</div>

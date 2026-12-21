@@ -1,0 +1,597 @@
+<div class="eventos-page">
+
+  <!-- ENCABEZADO -->
+  <div class="page-header">
+
+    <div>
+
+      <h1>Eventos</h1>
+
+      <p>
+        Gestiona cumpleaños y eventos especiales de Golden Club
+      </p>
+
+    </div>
+
+    <button
+      class="btn-primary"
+      (click)="abrirFormulario()">
+
+      + Nuevo evento
+
+    </button>
+
+  </div>
+
+
+  <!-- FORMULARIO -->
+  @if (mostrarFormulario) {
+
+    <div class="form-card">
+
+      <div class="form-header">
+
+        <div>
+
+          <h2>Nuevo evento</h2>
+
+          <p>
+            Registra un cumpleaños o evento especial
+          </p>
+
+        </div>
+
+        <button
+          class="btn-close"
+          (click)="cerrarFormulario()">
+
+          ×
+
+        </button>
+
+      </div>
+
+
+      <div class="form-grid">
+
+        <!-- NOMBRE -->
+        <div class="form-group">
+
+          <label>
+            Nombre del evento
+          </label>
+
+          <input
+            type="text"
+            placeholder="Ej. Cumpleaños de Juan"
+            [(ngModel)]="nuevoEvento.name">
+
+        </div>
+
+
+        <!-- CLIENTE -->
+        <div class="form-group">
+
+          <label>
+            Cliente
+          </label>
+
+          <input
+            type="text"
+            placeholder="Nombre del cliente"
+            [(ngModel)]="nuevoEvento.customerName">
+
+        </div>
+
+
+        <!-- PAQUETE -->
+        <div class="form-group">
+
+          <label>
+            Paquete
+          </label>
+
+          <select
+            [(ngModel)]="nuevoEvento.packageName">
+
+            <option value="">
+              Seleccionar paquete
+            </option>
+
+            <option value="Cumpleaños Básico">
+              Cumpleaños Básico
+            </option>
+
+            <option value="Cumpleaños Premium">
+              Cumpleaños Premium
+            </option>
+
+            <option value="Evento Especial">
+              Evento Especial
+            </option>
+
+            <option value="Evento Deportivo">
+              Evento Deportivo
+            </option>
+
+          </select>
+
+        </div>
+
+
+        <!-- FECHA -->
+        <div class="form-group">
+
+          <label>
+            Fecha del evento
+          </label>
+
+          <input
+            type="date"
+            [(ngModel)]="nuevoEvento.eventDate">
+
+        </div>
+
+
+        <!-- HORA INICIO -->
+        <div class="form-group">
+
+          <label>
+            Hora de inicio
+          </label>
+
+          <input
+            type="time"
+            [(ngModel)]="nuevoEvento.startTime">
+
+        </div>
+
+
+        <!-- HORA FIN -->
+        <div class="form-group">
+
+          <label>
+            Hora de finalización
+          </label>
+
+          <input
+            type="time"
+            [(ngModel)]="nuevoEvento.endTime">
+
+        </div>
+
+
+        <!-- INVITADOS -->
+        <div class="form-group">
+
+          <label>
+            Cantidad de invitados
+          </label>
+
+          <input
+            type="number"
+            min="1"
+            [(ngModel)]="nuevoEvento.guests">
+
+        </div>
+
+
+        <!-- TOTAL -->
+        <div class="form-group">
+
+          <label>
+            Total (Bs.)
+          </label>
+
+          <input
+            type="number"
+            min="1"
+            [(ngModel)]="nuevoEvento.total">
+
+        </div>
+
+
+        <!-- ESTADO -->
+        <div class="form-group">
+
+          <label>
+            Estado
+          </label>
+
+          <select
+            [(ngModel)]="nuevoEvento.state">
+
+            <option value="pending">
+              Pendiente
+            </option>
+
+            <option value="confirmed">
+              Confirmado
+            </option>
+
+            <option value="cancelled">
+              Cancelado
+            </option>
+
+          </select>
+
+        </div>
+
+
+        <!-- DESCRIPCIÓN -->
+        <div class="form-group full-width">
+
+          <label>
+            Descripción
+          </label>
+
+          <textarea
+            rows="3"
+            placeholder="Describe el evento..."
+            [(ngModel)]="nuevoEvento.description">
+          </textarea>
+
+        </div>
+
+      </div>
+
+
+      <!-- BOTONES -->
+      <div class="form-actions">
+
+        <button
+          class="btn-secondary"
+          (click)="cerrarFormulario()">
+
+          Cancelar
+
+        </button>
+
+        <button
+          class="btn-primary"
+          (click)="guardarEvento()">
+
+          Guardar evento
+
+        </button>
+
+      </div>
+
+    </div>
+
+  }
+
+
+  <!-- ESTADÍSTICAS -->
+  <div class="stats-grid">
+
+    <div class="stat-card">
+
+      <span class="stat-icon">
+        🎉
+      </span>
+
+      <div>
+
+        <span class="stat-label">
+          Total eventos
+        </span>
+
+        <strong>
+          {{ totalEventos }}
+        </strong>
+
+      </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+      <span class="stat-icon">
+        ⏳
+      </span>
+
+      <div>
+
+        <span class="stat-label">
+          Pendientes
+        </span>
+
+        <strong>
+          {{ eventosPendientes }}
+        </strong>
+
+      </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+      <span class="stat-icon">
+        ✅
+      </span>
+
+      <div>
+
+        <span class="stat-label">
+          Confirmados
+        </span>
+
+        <strong>
+          {{ eventosConfirmados }}
+        </strong>
+
+      </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+      <span class="stat-icon">
+        💰
+      </span>
+
+      <div>
+
+        <span class="stat-label">
+          Ingresos confirmados
+        </span>
+
+        <strong>
+          Bs. {{ ingresosEventos }}
+        </strong>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- TABLA -->
+  <div class="eventos-card">
+
+    <div class="table-header">
+
+      <div>
+
+        <h2>
+          Eventos registrados
+        </h2>
+
+        <p>
+          Consulta los cumpleaños y eventos especiales
+        </p>
+
+      </div>
+
+
+      <div class="search-box">
+
+        <span>
+          🔎
+        </span>
+
+        <input
+          type="text"
+          placeholder="Buscar evento..."
+          (input)="buscarEvento($event)">
+
+      </div>
+
+    </div>
+
+
+    @if (eventosFiltrados.length > 0) {
+
+      <div class="table-container">
+
+        <table>
+
+          <thead>
+
+            <tr>
+
+              <th>ID</th>
+
+              <th>Evento</th>
+
+              <th>Cliente</th>
+
+              <th>Paquete</th>
+
+              <th>Fecha</th>
+
+              <th>Invitados</th>
+
+              <th>Total</th>
+
+              <th>Estado</th>
+
+            </tr>
+
+          </thead>
+
+
+          <tbody>
+
+            @for (
+              evento of eventosFiltrados;
+              track evento.id
+            ) {
+
+              <tr>
+
+                <!-- ID -->
+                <td>
+
+                  #{{ evento.id }}
+
+                </td>
+
+
+                <!-- EVENTO -->
+                <td>
+
+                  <div class="evento-info">
+
+                    <div class="evento-icon">
+                      🎉
+                    </div>
+
+                    <div>
+
+                      <strong>
+                        {{ evento.name }}
+                      </strong>
+
+                      <small>
+                        {{ evento.description || 'Sin descripción' }}
+                      </small>
+
+                    </div>
+
+                  </div>
+
+                </td>
+
+
+                <!-- CLIENTE -->
+                <td>
+
+                  <div class="cliente-info">
+
+                    <div class="cliente-avatar">
+                      👤
+                    </div>
+
+                    <strong>
+                      {{ evento.customerName }}
+                    </strong>
+
+                  </div>
+
+                </td>
+
+
+                <!-- PAQUETE -->
+                <td>
+
+                  <span class="paquete">
+
+                    🎁
+                    {{ evento.packageName }}
+
+                  </span>
+
+                </td>
+
+
+                <!-- FECHA -->
+                <td>
+
+                  <strong>
+                    {{ evento.eventDate }}
+                  </strong>
+
+                  <small class="horario">
+
+                    {{ evento.startTime }}
+                    -
+                    {{ evento.endTime }}
+
+                  </small>
+
+                </td>
+
+
+                <!-- INVITADOS -->
+                <td>
+
+                  👥 {{ evento.guests }}
+
+                </td>
+
+
+                <!-- TOTAL -->
+                <td>
+
+                  <strong>
+                    Bs. {{ evento.total }}
+                  </strong>
+
+                </td>
+
+
+                <!-- ESTADO -->
+                <td>
+
+                  <span
+                    class="estado"
+                    [class.pending]="evento.state === 'pending'"
+                    [class.confirmed]="evento.state === 'confirmed'"
+                    [class.cancelled]="evento.state === 'cancelled'">
+
+                    @if (evento.state === 'pending') {
+                      Pendiente
+                    }
+
+                    @if (evento.state === 'confirmed') {
+                      Confirmado
+                    }
+
+                    @if (evento.state === 'cancelled') {
+                      Cancelado
+                    }
+
+                  </span>
+
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    }
+
+    @else {
+
+      <div class="empty-state">
+
+        <div class="empty-icon">
+          🎉
+        </div>
+
+        <h3>
+          No hay eventos registrados
+        </h3>
+
+        <p>
+          Cuando registres un evento,
+          aparecerá aquí.
+        </p>
+
+        <button
+          class="btn-primary"
+          (click)="abrirFormulario()">
+
+          + Crear primer evento
+
+        </button>
+
+      </div>
+
+    }
+
+  </div>
+
+</div>

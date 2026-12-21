@@ -1,0 +1,481 @@
+<div class="reservas-page">
+
+  <div class="page-header">
+
+    <div>
+      <h1>Reservas</h1>
+      <p>Gestiona las reservas de Golden Club</p>
+    </div>
+
+    <button
+      class="btn-primary"
+      (click)="abrirFormulario()">
+      + Nueva reserva
+    </button>
+
+  </div>
+
+
+  @if (mostrarFormulario) {
+
+    <div class="form-card">
+
+      <div class="form-header">
+        <div>
+          <h2>Nueva reserva</h2>
+          <p>Registra una nueva reserva para un cliente</p>
+        </div>
+
+        <button
+          class="btn-close"
+          (click)="cerrarFormulario()">
+          ×
+        </button>
+      </div>
+
+
+      <div class="form-grid">
+        <div class="form-group">
+
+          <label>Cliente</label>
+
+          <select
+            [(ngModel)]="nuevaReserva.customerId">
+
+            <option [ngValue]="null">
+              Seleccionar cliente
+            </option>
+
+            @for (cliente of clientes; track cliente.id) {
+
+              <option [ngValue]="cliente.id">
+
+                {{ cliente.firstName }}
+                {{ cliente.lastName }}
+
+              </option>
+
+            }
+
+          </select>
+
+        </div>
+
+        <div class="form-group">
+
+          <label>Espacio reservado</label>
+
+          <select
+            [(ngModel)]="nuevaReserva.spaceId"
+            (change)="seleccionarEspacio()">
+
+            <option [ngValue]="null">
+              Seleccionar espacio
+            </option>
+
+            @for (espacio of espacios; track espacio.id) {
+
+              <option [ngValue]="espacio.id">
+
+                {{ espacio.name }}
+                -
+                {{ espacio.type }}
+
+              </option>
+
+            }
+
+          </select>
+
+        </div>
+
+        <div class="form-group">
+
+          <label>Fecha</label>
+
+          <input
+            type="date"
+            [(ngModel)]="nuevaReserva.reservationDate">
+
+        </div>
+
+
+   
+        <div class="form-group">
+
+          <label>Hora de inicio</label>
+
+          <input
+            type="time"
+            [(ngModel)]="nuevaReserva.startTime">
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label>Hora de finalización</label>
+
+          <input
+            type="time"
+            [(ngModel)]="nuevaReserva.endTime">
+
+        </div>
+
+        <div class="form-group">
+
+          <label>Total (Bs.)</label>
+
+          <input
+            type="number"
+            min="1"
+            [(ngModel)]="nuevaReserva.total">
+
+        </div>
+
+        <div class="form-group">
+
+          <label>Estado</label>
+
+          <select
+            [(ngModel)]="nuevaReserva.state">
+
+            <option value="pending">
+              Pendiente
+            </option>
+
+            <option value="confirmed">
+              Confirmada
+            </option>
+
+            <option value="cancelled">
+              Cancelada
+            </option>
+
+          </select>
+
+        </div>
+
+      </div>
+
+      @if (nuevaReserva.spaceId) {
+
+        <div class="selected-space">
+
+          <span>🏟️</span>
+
+          <div>
+
+            <strong>
+              {{ obtenerNombreEspacio(nuevaReserva.spaceId) }}
+            </strong>
+
+            <small>
+              {{ obtenerTipoEspacio(nuevaReserva.spaceId) }}
+            </small>
+
+          </div>
+
+        </div>
+
+      }
+
+      <div class="form-actions">
+
+        <button
+          class="btn-secondary"
+          (click)="cerrarFormulario()">
+
+          Cancelar
+
+        </button>
+
+        <button
+          class="btn-primary"
+          (click)="guardarReserva()">
+
+          Guardar reserva
+
+        </button>
+
+      </div>
+
+    </div>
+
+  }
+
+
+  <!-- ESTADÍSTICAS -->
+  <div class="stats-grid">
+
+    <div class="stat-card">
+
+      <span class="stat-icon">📅</span>
+
+      <div>
+        <span class="stat-label">Total reservas</span>
+        <strong>{{ totalReservas }}</strong>
+      </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+      <span class="stat-icon">⏳</span>
+
+      <div>
+        <span class="stat-label">Pendientes</span>
+        <strong>{{ reservasPendientes }}</strong>
+      </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+      <span class="stat-icon">✅</span>
+
+      <div>
+        <span class="stat-label">Confirmadas</span>
+        <strong>{{ reservasConfirmadas }}</strong>
+      </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+      <span class="stat-icon">❌</span>
+
+      <div>
+        <span class="stat-label">Canceladas</span>
+        <strong>{{ reservasCanceladas }}</strong>
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- TABLA -->
+  <div class="reservas-card">
+
+    <div class="table-header">
+
+      <div>
+
+        <h2>Reservas registradas</h2>
+
+        <p>
+          Consulta las reservas realizadas en Golden Club
+        </p>
+
+      </div>
+
+
+      <div class="search-box">
+
+        <span>🔎</span>
+
+        <input
+          type="text"
+          placeholder="Buscar reserva..."
+          (input)="buscarReserva($event)">
+
+      </div>
+
+    </div>
+
+
+    @if (reservasFiltradas.length > 0) {
+
+      <div class="table-container">
+
+        <table>
+
+          <thead>
+
+            <tr>
+
+              <th>ID</th>
+
+              <th>Cliente</th>
+
+              <th>Espacio reservado</th>
+
+              <th>Fecha</th>
+
+              <th>Horario</th>
+
+              <th>Total</th>
+
+              <th>Estado</th>
+
+            </tr>
+
+          </thead>
+
+
+          <tbody>
+
+            @for (
+              reserva of reservasFiltradas;
+              track reserva.id
+            ) {
+
+              <tr>
+
+            
+                <td>
+                  #{{ reserva.id }}
+                </td>
+
+
+                <td>
+
+                  <div class="cliente-info">
+
+                    <div class="cliente-avatar">
+                      👤
+                    </div>
+
+                    <div>
+
+                      <strong>
+                        {{ obtenerNombreCliente(reserva.customerId) }}
+                      </strong>
+
+                      <small>
+                        Cliente #{{ reserva.customerId }}
+                      </small>
+
+                    </div>
+
+                  </div>
+
+                </td>
+
+                <td>
+
+                  <div class="espacio-info">
+
+                    <span>🏟️</span>
+
+                    <div>
+
+                      <strong>
+                        {{ obtenerNombreEspacio(reserva.spaceId) }}
+                      </strong>
+
+                      <small>
+                        {{ obtenerTipoEspacio(reserva.spaceId) }}
+                      </small>
+
+                    </div>
+
+                  </div>
+
+                </td>
+
+
+               
+                <td>
+
+                  {{ reserva.reservationDate | date:'dd/MM/yyyy' }}
+
+                </td>
+
+
+              
+                <td>
+
+                  <strong>
+                    {{ reserva.startTime }}
+                  </strong>
+
+                  -
+                  
+                  <strong>
+                    {{ reserva.endTime }}
+                  </strong>
+
+                </td>
+
+
+                <td>
+
+                  <strong>
+                    Bs. {{ reserva.total }}
+                  </strong>
+
+                </td>
+
+
+             
+                <td>
+
+                  <span
+                    class="estado"
+                    [class.pending]="reserva.state === 'pending'"
+                    [class.confirmed]="reserva.state === 'confirmed'"
+                    [class.cancelled]="reserva.state === 'cancelled'">
+
+                    @if (reserva.state === 'pending') {
+                      Pendiente
+                    }
+
+                    @if (reserva.state === 'confirmed') {
+                      Confirmada
+                    }
+
+                    @if (reserva.state === 'cancelled') {
+                      Cancelada
+                    }
+
+                  </span>
+
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    }
+
+    @else {
+
+      <div class="empty-state">
+
+        <div class="empty-icon">
+          📅
+        </div>
+
+        <h3>No hay reservas registradas</h3>
+
+        <p>
+          Cuando registres una reserva,
+          aparecerá aquí.
+        </p>
+
+        <button
+          class="btn-primary"
+          (click)="abrirFormulario()">
+
+          + Crear primera reserva
+
+        </button>
+
+      </div>
+
+    }
+
+  </div>
+
+</div>
