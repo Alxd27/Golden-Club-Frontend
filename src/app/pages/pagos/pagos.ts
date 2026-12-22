@@ -3,6 +3,12 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
 
+interface Cliente {
+  id: number;
+  firstName: string;
+  lastName: string;
+}
+
 interface PagoItem {
   id: number;
   customerId: number;
@@ -26,7 +32,7 @@ interface PagoNuevo {
 
 @Component({
   selector: 'app-pagos',
- imports: [FormsModule, DatePipe, DecimalPipe],
+  imports: [FormsModule, DatePipe, DecimalPipe],
   templateUrl: './pagos.html',
   styleUrl: './pagos.css'
 })
@@ -34,6 +40,7 @@ export class Pagos implements OnInit {
 
   pagos: PagoItem[] = [];
   pagosFiltrados: PagoItem[] = [];
+  clientes: Cliente[] = [];
 
   mostrarFormulario = false;
 
@@ -50,7 +57,20 @@ export class Pagos implements OnInit {
   constructor(private api: ApiService) {}
 
   ngOnInit(): void {
+    this.cargarClientes();
     this.cargarPagos();
+  }
+
+  cargarClientes(): void {
+    this.api.get<Cliente[]>('api/Customers').subscribe({
+      next: (data) => {
+        this.clientes = data;
+        console.log('Clientes cargados:', data);
+      },
+      error: (error) => {
+        console.error('Error al cargar clientes:', error);
+      }
+    });
   }
 
   cargarPagos(): void {
@@ -58,11 +78,10 @@ export class Pagos implements OnInit {
       next: (data) => {
         this.pagos = data;
         this.pagosFiltrados = data;
-
-        console.log('✅ Pagos cargados:', data);
+        console.log('Pagos cargados:', data);
       },
       error: (error) => {
-        console.error('❌ Error al cargar pagos:', error);
+        console.error('Error al cargar pagos:', error);
       }
     });
   }
@@ -99,11 +118,19 @@ export class Pagos implements OnInit {
 
   guardarPago(): void {
 
-    console.log('🔥 SE EJECUTÓ guardarPago()');
-    console.log('📤 Datos enviados:', this.nuevoPago);
+    const cliente = this.clientes.find(
+      c => c.id === this.nuevoPago.customerId
+    );
+
+    if (!cliente) {
+      alert('Selecciona un cliente.');
+      return;
+    }
+
+    this.nuevoPago.customerName =
+      `${cliente.firstName} ${cliente.lastName}`;
 
     if (
-      !this.nuevoPago.customerName ||
       this.nuevoPago.amount <= 0 ||
       !this.nuevoPago.paymentDate ||
       !this.nuevoPago.paymentMethod
@@ -117,24 +144,16 @@ export class Pagos implements OnInit {
       this.nuevoPago
     ).subscribe({
       next: (pagoCreado) => {
-
-        console.log('✅ PAGO GUARDADO:', pagoCreado);
-
+        console.log('Pago guardado:', pagoCreado);
         alert('Pago registrado correctamente 🎉');
-
         this.cerrarFormulario();
         this.cargarPagos();
       },
-
       error: (error) => {
-
-        console.error('❌ ERROR AL GUARDAR PAGO:', error);
-        console.error('📌 Status:', error.status);
-        console.error('📌 Respuesta:', error.error);
-
-        alert(
-          '❌ No se pudo guardar el pago.\nRevisa la consola del navegador.'
-        );
+        console.error('Error al guardar pago:', error);
+        console.error('Status:', error.status);
+        console.error('Respuesta:', error.error);
+        alert('No se pudo guardar el pago. Revisa la consola del navegador.');
       }
     });
   }

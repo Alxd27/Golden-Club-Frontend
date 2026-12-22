@@ -1,6 +1,5 @@
 <div class="pagos-page">
 
-
   <div class="page-header">
 
     <div>
@@ -8,7 +7,10 @@
       <p>Gestiona los pagos y movimientos económicos de Golden Club</p>
     </div>
 
-    <button class="btn-primary" (click)="abrirFormulario()">
+    <button
+      type="button"
+      class="btn-primary"
+      (click)="abrirFormulario()">
       + Nuevo pago
     </button>
 
@@ -19,46 +21,44 @@
     <div class="form-card">
 
       <div class="form-header">
+
         <div>
           <h2>Registrar pago</h2>
           <p>Ingresa los datos del pago realizado</p>
         </div>
 
         <button
+          type="button"
           class="btn-close"
           (click)="cerrarFormulario()">
           ✕
         </button>
+
       </div>
 
-
       <div class="form-grid">
-
 
         <div class="form-group">
 
           <label>Cliente</label>
 
-          <input
-            type="text"
-            [(ngModel)]="nuevoPago.customerName"
-            placeholder="Nombre del cliente">
+          <select [(ngModel)]="nuevoPago.customerId">
+
+            <option [ngValue]="null">
+              Seleccionar cliente
+            </option>
+
+            @for (cliente of clientes; track cliente.id) {
+
+              <option [ngValue]="cliente.id">
+                {{ cliente.firstName }} {{ cliente.lastName }}
+              </option>
+
+            }
+
+          </select>
 
         </div>
-
-
-   
-        <div class="form-group">
-
-          <label>ID del cliente</label>
-
-          <input
-            type="number"
-            [(ngModel)]="nuevoPago.customerId"
-            placeholder="Ej. 1">
-
-        </div>
-
 
         <div class="form-group">
 
@@ -72,7 +72,6 @@
             placeholder="0.00">
 
         </div>
-
 
         <div class="form-group">
 
@@ -100,8 +99,6 @@
 
         </div>
 
-
-    
         <div class="form-group">
 
           <label>Fecha del pago</label>
@@ -111,7 +108,6 @@
             [(ngModel)]="nuevoPago.paymentDate">
 
         </div>
-
 
         <div class="form-group">
 
@@ -135,7 +131,6 @@
 
         </div>
 
-
         <div class="form-group full-width">
 
           <label>Descripción</label>
@@ -150,16 +145,17 @@
 
       </div>
 
-
       <div class="form-actions">
 
         <button
+          type="button"
           class="btn-secondary"
           (click)="cerrarFormulario()">
           Cancelar
         </button>
 
         <button
+          type="button"
           class="btn-primary"
           (click)="guardarPago()">
           Guardar pago
@@ -170,7 +166,6 @@
     </div>
 
   }
-
 
   <div class="stats-grid">
 
@@ -185,7 +180,6 @@
 
     </div>
 
-
     <div class="stat-card">
 
       <div class="stat-icon">✅</div>
@@ -197,7 +191,6 @@
 
     </div>
 
-
     <div class="stat-card">
 
       <div class="stat-icon">⏳</div>
@@ -208,7 +201,6 @@
       </div>
 
     </div>
-
 
     <div class="stat-card">
 
@@ -245,7 +237,6 @@
 
     </div>
 
-
     @if (pagosFiltrados.length > 0) {
 
       <div class="table-container">
@@ -279,6 +270,7 @@
                 </td>
 
                 <td>
+
                   <div class="cliente-info">
 
                     <div class="cliente-avatar">
@@ -290,18 +282,23 @@
                     </span>
 
                   </div>
+
                 </td>
 
                 <td>
+
                   <strong class="monto">
                     Bs {{ pago.amount | number:'1.2-2' }}
                   </strong>
+
                 </td>
 
                 <td>
+
                   <span class="metodo">
                     {{ pago.paymentMethod }}
                   </span>
+
                 </td>
 
                 <td>
@@ -352,13 +349,7 @@
 
         <p>
           Todavía no existen pagos registrados en Golden Club.
-        </p>
-
-        <button
-          class="btn-primary"
-          (click)="abrirFormulario()">
-          Registrar primer pago
-        </button>
+        </p> 
 
       </div>
 
