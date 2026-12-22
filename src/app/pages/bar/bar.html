@@ -1,30 +1,89 @@
 <div class="bar-page">
 
-  <!-- ENCABEZADO -->
   <div class="page-header">
 
     <div>
-
-      <h1>Bar</h1>
-
-      <p>
-        Gestiona los productos y bebidas de Golden Club
-      </p>
-
+      <h1>Bar 🍹</h1>
+      <p>Administración de productos del bar</p>
     </div>
 
     <button
       class="btn-primary"
       (click)="abrirFormulario()">
-
       + Nuevo producto
-
     </button>
 
   </div>
 
 
-  <!-- FORMULARIO -->
+  <div class="stats-grid">
+
+    <div class="stat-card">
+
+      <div class="stat-icon">
+        🛒
+      </div>
+
+      <div>
+        <strong>{{ totalProductos }}</strong>
+        <span class="stat-label">
+          Total productos
+        </span>
+      </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+      <div class="stat-icon">
+        ✅
+      </div>
+
+      <div>
+        <strong>{{ productosActivos }}</strong>
+        <span class="stat-label">
+          Productos activos
+        </span>
+      </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+      <div class="stat-icon">
+        📦
+      </div>
+
+      <div>
+        <strong>{{ stockTotal }}</strong>
+        <span class="stat-label">
+          Stock total
+        </span>
+      </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+      <div class="stat-icon">
+        ⚠️
+      </div>
+
+      <div>
+        <strong>{{ productosAgotados }}</strong>
+        <span class="stat-label">
+          Agotados
+        </span>
+      </div>
+
+    </div>
+
+  </div>
+
+
   @if (mostrarFormulario) {
 
     <div class="form-card">
@@ -32,21 +91,14 @@
       <div class="form-header">
 
         <div>
-
           <h2>Nuevo producto</h2>
-
-          <p>
-            Registra una bebida o producto para el bar
-          </p>
-
+          <p>Registra un nuevo producto para el bar</p>
         </div>
 
         <button
           class="btn-close"
           (click)="cerrarFormulario()">
-
-          ×
-
+          ✕
         </button>
 
       </div>
@@ -54,101 +106,85 @@
 
       <div class="form-grid">
 
-        <!-- NOMBRE -->
         <div class="form-group">
 
-          <label>
-            Nombre del producto
-          </label>
+          <label>Nombre</label>
 
           <input
             type="text"
-            placeholder="Ej. Coca Cola"
-            [(ngModel)]="nuevoProducto.name">
+            [(ngModel)]="nuevoProducto.name"
+            placeholder="Ej. Coca Cola">
 
         </div>
 
 
-        <!-- CATEGORÍA -->
         <div class="form-group">
 
-          <label>
-            Categoría
-          </label>
+          <label>Categoría</label>
 
           <select
-            [(ngModel)]="nuevoProducto.category">
+            [(ngModel)]="nuevoProducto.productCategoryId">
 
-            <option value="">
+            <option [ngValue]="null">
               Seleccionar categoría
             </option>
 
-            <option value="Gaseosas">
-              Gaseosas
-            </option>
+            @for (categoria of categorias; track categoria.id) {
 
-            <option value="Aguas">
-              Aguas
-            </option>
+              <option [ngValue]="categoria.id">
+                {{ categoria.name }}
+              </option>
 
-            <option value="Jugos">
-              Jugos
-            </option>
-
-            <option value="Energizantes">
-              Energizantes
-            </option>
-
-            <option value="Snacks">
-              Snacks
-            </option>
-
-            <option value="Otros">
-              Otros
-            </option>
+            }
 
           </select>
 
         </div>
 
 
-        <!-- PRECIO -->
         <div class="form-group">
 
-          <label>
-            Precio (Bs.)
-          </label>
+          <label>Precio</label>
 
           <input
             type="number"
-            min="0.01"
-            step="0.01"
-            [(ngModel)]="nuevoProducto.price">
-
-        </div>
-
-
-        <!-- STOCK -->
-        <div class="form-group">
-
-          <label>
-            Stock
-          </label>
-
-          <input
-            type="number"
+            [(ngModel)]="nuevoProducto.salePrice"
             min="0"
-            [(ngModel)]="nuevoProducto.stock">
+            step="0.01"
+            placeholder="0.00">
 
         </div>
 
 
-        <!-- ESTADO -->
         <div class="form-group">
 
-          <label>
-            Estado
-          </label>
+          <label>Stock</label>
+
+          <input
+            type="number"
+            [(ngModel)]="nuevoProducto.stock"
+            min="0"
+            placeholder="0">
+
+        </div>
+
+
+        <div class="form-group full-width">
+
+          <label>Descripción</label>
+
+          <textarea
+            [(ngModel)]="nuevoProducto.description"
+            rows="3"
+            placeholder="Descripción del producto">
+          </textarea>
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label>Estado</label>
 
           <select
             [(ngModel)]="nuevoProducto.state">
@@ -165,42 +201,21 @@
 
         </div>
 
-
-        <!-- DESCRIPCIÓN -->
-        <div class="form-group full-width">
-
-          <label>
-            Descripción
-          </label>
-
-          <textarea
-            rows="3"
-            placeholder="Descripción del producto..."
-            [(ngModel)]="nuevoProducto.description">
-          </textarea>
-
-        </div>
-
       </div>
 
 
-      <!-- BOTONES -->
       <div class="form-actions">
 
         <button
           class="btn-secondary"
           (click)="cerrarFormulario()">
-
           Cancelar
-
         </button>
 
         <button
           class="btn-primary"
           (click)="guardarProducto()">
-
           Guardar producto
-
         </button>
 
       </div>
@@ -210,118 +225,17 @@
   }
 
 
-  <!-- ESTADÍSTICAS -->
-  <div class="stats-grid">
-
-    <div class="stat-card">
-
-      <span class="stat-icon">
-        🥤
-      </span>
-
-      <div>
-
-        <span class="stat-label">
-          Total productos
-        </span>
-
-        <strong>
-          {{ totalProductos }}
-        </strong>
-
-      </div>
-
-    </div>
-
-
-    <div class="stat-card">
-
-      <span class="stat-icon">
-        ✅
-      </span>
-
-      <div>
-
-        <span class="stat-label">
-          Productos activos
-        </span>
-
-        <strong>
-          {{ productosActivos }}
-        </strong>
-
-      </div>
-
-    </div>
-
-
-    <div class="stat-card">
-
-      <span class="stat-icon">
-        📦
-      </span>
-
-      <div>
-
-        <span class="stat-label">
-          Stock total
-        </span>
-
-        <strong>
-          {{ stockTotal }}
-        </strong>
-
-      </div>
-
-    </div>
-
-
-    <div class="stat-card">
-
-      <span class="stat-icon">
-        ⚠️
-      </span>
-
-      <div>
-
-        <span class="stat-label">
-          Agotados
-        </span>
-
-        <strong>
-          {{ productosAgotados }}
-        </strong>
-
-      </div>
-
-    </div>
-
-  </div>
-
-
-  <!-- TABLA -->
   <div class="bar-card">
 
     <div class="table-header">
 
       <div>
-
-        <h2>
-          Productos del bar
-        </h2>
-
-        <p>
-          Consulta las bebidas y productos disponibles
-        </p>
-
+        <h2>Productos del bar</h2>
+        <p>Listado de productos disponibles</p>
       </div>
 
 
       <div class="search-box">
-
-        <span>
-          🔎
-        </span>
 
         <input
           type="text"
@@ -333,7 +247,25 @@
     </div>
 
 
-    @if (productosFiltrados.length > 0) {
+    @if (productosFiltrados.length === 0) {
+
+      <div class="empty-state">
+
+        <div class="empty-icon">
+          🍹
+        </div>
+
+        <h3>
+          No hay productos registrados
+        </h3>
+
+        <p>
+          Registra el primer producto del bar.
+        </p>
+
+      </div>
+
+    } @else {
 
       <div class="table-container">
 
@@ -343,17 +275,25 @@
 
             <tr>
 
-              <th>ID</th>
+              <th>
+                Producto
+              </th>
 
-              <th>Producto</th>
+              <th>
+                Categoría
+              </th>
 
-              <th>Categoría</th>
+              <th>
+                Precio
+              </th>
 
-              <th>Precio</th>
+              <th>
+                Stock
+              </th>
 
-              <th>Stock</th>
-
-              <th>Estado</th>
+              <th>
+                Estado
+              </th>
 
             </tr>
 
@@ -369,35 +309,12 @@
 
               <tr>
 
-                <!-- ID -->
-                <td>
-
-                  #{{ producto.id }}
-
-                </td>
-
-
-                <!-- PRODUCTO -->
                 <td>
 
                   <div class="producto-info">
 
                     <div class="producto-icon">
-
-                      @if (producto.category === 'Gaseosas') {
-                        🥤
-                      } @else if (producto.category === 'Aguas') {
-                        💧
-                      } @else if (producto.category === 'Jugos') {
-                        🧃
-                      } @else if (producto.category === 'Energizantes') {
-                        ⚡
-                      } @else if (producto.category === 'Snacks') {
-                        🍿
-                      } @else {
-                        🛍️
-                      }
-
+                      🍹
                     </div>
 
                     <div>
@@ -407,7 +324,7 @@
                       </strong>
 
                       <small>
-                        {{ producto.description || 'Sin descripción' }}
+                        {{ producto.description }}
                       </small>
 
                     </div>
@@ -417,29 +334,26 @@
                 </td>
 
 
-                <!-- CATEGORÍA -->
                 <td>
 
                   <span class="categoria">
 
-                    {{ producto.category }}
+                    {{ obtenerNombreCategoria(producto.productCategoryId) }}
 
                   </span>
 
                 </td>
 
 
-                <!-- PRECIO -->
                 <td>
 
                   <strong>
-                    Bs. {{ producto.price }}
+                    Bs. {{ producto.salePrice }}
                   </strong>
 
                 </td>
 
 
-                <!-- STOCK -->
                 <td>
 
                   @if (producto.stock === 0) {
@@ -448,16 +362,16 @@
                       Agotado
                     </span>
 
-                  } @else if (producto.stock <= 5) {
+                  } @else if (producto.stock <= 10) {
 
                     <span class="stock bajo">
-                      {{ producto.stock }} unidades
+                      {{ producto.stock }} {{ producto.unit }}
                     </span>
 
                   } @else {
 
                     <span class="stock disponible">
-                      {{ producto.stock }} unidades
+                      {{ producto.stock }} {{ producto.unit }}
                     </span>
 
                   }
@@ -465,19 +379,18 @@
                 </td>
 
 
-                <!-- ESTADO -->
                 <td>
 
                   <span
                     class="estado"
                     [class.active]="producto.state === 'active'"
-                    [class.inactive]="producto.state === 'inactive'">
+                    [class.inactive]="producto.state !== 'active'">
 
-                    @if (producto.state === 'active') {
-                      Activo
-                    } @else {
-                      Inactivo
-                    }
+                    {{
+                      producto.state === 'active'
+                        ? 'Activo'
+                        : 'Inactivo'
+                    }}
 
                   </span>
 
@@ -490,35 +403,6 @@
           </tbody>
 
         </table>
-
-      </div>
-
-    }
-
-    @else {
-
-      <div class="empty-state">
-
-        <div class="empty-icon">
-          🥤
-        </div>
-
-        <h3>
-          No hay productos registrados
-        </h3>
-
-        <p>
-          Cuando registres un producto,
-          aparecerá aquí.
-        </p>
-
-        <button
-          class="btn-primary"
-          (click)="abrirFormulario()">
-
-          + Agregar primer producto
-
-        </button>
 
       </div>
 

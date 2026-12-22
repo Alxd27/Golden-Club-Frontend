@@ -26,10 +26,23 @@ interface EspacioNuevo {
   state: string;
 }
 
-const TIPOS_BASE = ['Fútbol 5', 'Pádel', 'Vóley Playa', 'Billar', 'Parrillero', 'Bar'];
+const TIPOS_BASE: TipoEspacio[] = [
+  { id: 1, name: 'Fútbol 5' },
+  { id: 2, name: 'Pádel' },
+  { id: 3, name: 'Vóley Playa' },
+  { id: 4, name: 'Billar' },
+  { id: 5, name: 'Parrillero' },
+  { id: 6, name: 'Bar' }
+];
 
 function espacioVacio(): EspacioNuevo {
-  return { spaceTypeId: null, name: '', location: '', capacity: null, state: 'active' };
+  return {
+    spaceTypeId: null,
+    name: '',
+    location: '',
+    capacity: null,
+    state: 'active'
+  };
 }
 
 @Component({
@@ -42,7 +55,7 @@ export class Espacios implements OnInit {
   private readonly api = inject(ApiService);
   private readonly cdr = inject(ChangeDetectorRef);
 
-  tipos: TipoEspacio[] = [];
+  tipos: TipoEspacio[] = [...TIPOS_BASE];
   espacios: Espacio[] = [];
   espaciosFiltrados: Espacio[] = [];
   mostrarFormulario = false;
@@ -58,37 +71,38 @@ export class Espacios implements OnInit {
       espacios: this.api.get<Espacio[]>('api/Spaces')
     }).subscribe({
       next: ({ tipos, espacios }) => {
-        if (tipos.length === 0) {
-          this.crearTiposBase();
-          return;
+        if (tipos && tipos.length > 0) {
+          this.tipos = tipos;
+        } else {
+          this.tipos = [...TIPOS_BASE];
         }
-        this.tipos = tipos;
-        this.espacios = espacios.map(e => ({
-          ...e,
-          type: tipos.find(t => t.id === e.spaceTypeId)?.name ?? 'Sin tipo'
-        }));
-        this.espaciosFiltrados = this.espacios;
-        this.cdr.markForCheck();
-      },
-      error: (error) => console.error('❌ Error al cargar espacios:', error)
-    });
-  }
 
-  private crearTiposBase(): void {
-    forkJoin(
-      TIPOS_BASE.map(name =>
-        this.api.post('api/SpaceTypes', { name, description: null, state: 'active' })
-      )
-    ).subscribe({
-      next: () => this.cargarEspacios(),
-      error: (error) => console.error('❌ Error al crear tipos:', error)
+        this.espacios = espacios.map(espacio => ({
+          ...espacio,
+          type:
+            this.tipos.find(tipo => tipo.id === espacio.spaceTypeId)?.name ??
+            'Sin tipo'
+        }));
+
+        this.espaciosFiltrados = [...this.espacios];
+
+        this.cdr.detectChanges();
+      },
+      error: error => {
+        console.error('Error al cargar espacios:', error);
+
+        this.tipos = [...TIPOS_BASE];
+        this.cdr.detectChanges();
+      }
     });
   }
 
   buscarEspacio(event: Event): void {
     const texto = (event.target as HTMLInputElement).value.toLowerCase();
-    this.espaciosFiltrados = this.espacios.filter(e =>
-      e.name.toLowerCase().includes(texto) || e.type.toLowerCase().includes(texto)
+
+    this.espaciosFiltrados = this.espacios.filter(espacio =>
+      espacio.name.toLowerCase().includes(texto) ||
+      espacio.type.toLowerCase().includes(texto)
     );
   }
 
@@ -102,33 +116,24 @@ export class Espacios implements OnInit {
   }
 
   guardarEspacio(): void {
-    if (!this.nuevoEspacio.name || !this.nuevoEspacio.spaceTypeId) {
+    if (
+      !this.nuevoEspacio.name ||
+      !this.nuevoEspacio.spaceTypeId
+    ) {
       alert('Completa nombre y tipo.');
       return;
     }
+
     this.api.post('api/Spaces', this.nuevoEspacio).subscribe({
       next: () => {
         alert('Espacio guardado correctamente 🎉');
         this.cerrarFormulario();
         this.cargarEspacios();
-        this.cdr.markForCheck();
       },
-      error: (error) => {
-        console.error('❌ Error al guardar espacio:', error.status, error.error);
-        alert('No se pudo guardar el espacio. Revisa la consola.');
+      error: error => {
+        console.error('Error al guardar espacio:', error);
+        alert('No se pudo guardar el espacio.');
       }
     });
-  }
-
-  get totalEspacios(): number {
-    return this.espacios.length;
-  }
-
-  get espaciosActivos(): number {
-    return this.espacios.filter(e => e.state.toLowerCase() === 'active').length;
-  }
-
-  get espaciosDisponibles(): number {
-    return this.espaciosActivos;
   }
 }

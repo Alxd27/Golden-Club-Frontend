@@ -14,6 +14,7 @@
     </button>
 
   </div>
+
   @if (mostrarFormulario) {
 
     <div class="formulario-container">
@@ -21,8 +22,12 @@
       <div class="formulario-header">
 
         <div>
-          <h2>Nuevo cliente</h2>
-          <p>Registra un nuevo cliente en Golden Club</p>
+          <h2>{{ editando ? 'Editar cliente' : 'Nuevo cliente' }}</h2>
+          <p>
+            {{ editando
+              ? 'Modifica los datos del cliente'
+              : 'Registra un nuevo cliente en Golden Club' }}
+          </p>
         </div>
 
         <button
@@ -34,8 +39,8 @@
 
       </div>
 
-
       <div class="formulario-grid">
+
         <div class="form-group">
 
           <label>Nombre</label>
@@ -58,7 +63,6 @@
 
         </div>
 
-
         <div class="form-group">
 
           <label>Cédula / Documento</label>
@@ -70,8 +74,6 @@
 
         </div>
 
-
-      
         <div class="form-group">
 
           <label>Teléfono</label>
@@ -94,6 +96,17 @@
 
         </div>
 
+        <div class="form-group">
+
+          <label>Estado</label>
+
+          <select [(ngModel)]="nuevoCliente.state">
+            <option value="active">Activo</option>
+            <option value="inactive">Inactivo</option>
+          </select>
+
+        </div>
+
       </div>
 
       <div class="formulario-actions">
@@ -109,7 +122,7 @@
           type="button"
           class="btn-guardar"
           (click)="guardarCliente()">
-          Guardar cliente
+          {{ editando ? 'Actualizar cliente' : 'Guardar cliente' }}
         </button>
 
       </div>
@@ -117,6 +130,7 @@
     </div>
 
   }
+
   <div class="stats-grid">
 
     <div class="stat-card">
@@ -137,7 +151,6 @@
 
     </div>
 
-
     <div class="stat-card">
 
       <div class="stat-icon">
@@ -155,7 +168,6 @@
       </div>
 
     </div>
-
 
     <div class="stat-card">
 
@@ -208,21 +220,15 @@
           <tr>
 
             <th>ID</th>
-
             <th>Nombre</th>
-
             <th>Teléfono</th>
-
             <th>Correo</th>
-
             <th>Estado</th>
-
             <th>Acciones</th>
 
           </tr>
 
         </thead>
-
 
         <tbody>
 
@@ -239,7 +245,7 @@
                 <div class="cliente-nombre">
 
                   <div class="avatar">
-                    {{ cliente.firstName.charAt(0) }}
+                    {{ cliente.firstName.charAt(0).toUpperCase() }}
                   </div>
 
                   <div>
@@ -266,13 +272,14 @@
               <td>
                 {{ cliente.email || 'Sin correo' }}
               </td>
+
               <td>
 
                 <span
                   [class.active]="cliente.state === 'active'"
                   [class.inactive]="cliente.state !== 'active'">
 
-                  {{ cliente.state }}
+                  {{ cliente.state === 'active' ? 'Activo' : 'Inactivo' }}
 
                 </span>
 
@@ -281,14 +288,18 @@
               <td>
 
                 <button
+                  type="button"
                   class="btn-action"
-                  title="Editar">
+                  title="Editar"
+                  (click)="editarCliente(cliente)">
                   ✏️
                 </button>
 
                 <button
+                  type="button"
                   class="btn-action"
-                  title="Eliminar">
+                  title="Eliminar"
+                  (click)="eliminarCliente(cliente)">
                   🗑️
                 </button>
 

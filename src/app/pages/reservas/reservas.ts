@@ -1,14 +1,40 @@
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { forkJoin, switchMap, of } from 'rxjs';
+import { forkJoin } from 'rxjs';
 import { ApiService } from '../../services/api.service';
 
-interface Cliente { id: number; firstName: string; lastName: string; }
-interface Espacio { id: number; spaceTypeId: number; name: string; type: string; }
-interface ReservaApi { id: number; customerId: number; reservationStatusId: number; startAt: string; endAt: string; }
-interface Asignacion { reservationId: number; spaceId: number; unitPrice: number; }
-interface Nombrado { id: number; name: string; }
+interface Cliente {
+  id: number;
+  firstName: string;
+  lastName: string;
+}
+
+interface Espacio {
+  id: number;
+  spaceTypeId: number;
+  name: string;
+  type: string;
+}
+
+interface ReservaApi {
+  id: number;
+  customerId: number;
+  reservationStatusId: number;
+  startAt: string;
+  endAt: string;
+}
+
+interface Asignacion {
+  reservationId: number;
+  spaceId: number;
+  unitPrice: number;
+}
+
+interface Nombrado {
+  id: number;
+  name: string;
+}
 
 interface Reserva {
   id: number;
@@ -33,14 +59,19 @@ interface ReservaNueva {
 
 function reservaVacia(): ReservaNueva {
   return {
-    customerId: null, spaceId: null, reservationDate: '',
-    startTime: '', endTime: '', total: 0, state: 'pending'
+    customerId: null,
+    spaceId: null,
+    reservationDate: '',
+    startTime: '',
+    endTime: '',
+    total: 0,
+    state: 'pending'
   };
 }
 
 @Component({
   selector: 'app-reservas',
-  imports: [FormsModule, DatePipe],
+  imports: [FormsModule, DatePipe, DecimalPipe],
   templateUrl: './reservas.html',
   styleUrl: './reservas.css'
 })
@@ -52,7 +83,9 @@ export class Reservas implements OnInit {
   reservasFiltradas: Reserva[] = [];
   clientes: Cliente[] = [];
   espacios: Espacio[] = [];
+
   mostrarFormulario = false;
+
   nuevaReserva = reservaVacia();
 
   ngOnInit(): void {
@@ -63,11 +96,13 @@ export class Reservas implements OnInit {
 
   cargarClientes(): void {
     this.api.get<Cliente[]>('api/Customers').subscribe({
-      next: (data) => {
+      next: data => {
         this.clientes = data;
         this.cdr.markForCheck();
       },
-      error: (error) => console.error('❌ Error al cargar clientes:', error)
+      error: error => {
+        console.error('Error al cargar clientes:', error);
+      }
     });
   }
 
@@ -77,13 +112,18 @@ export class Reservas implements OnInit {
       espacios: this.api.get<Espacio[]>('api/Spaces')
     }).subscribe({
       next: ({ tipos, espacios }) => {
-        this.espacios = espacios.map(e => ({
-          ...e,
-          type: tipos.find(t => t.id === e.spaceTypeId)?.name ?? ''
+        this.espacios = espacios.map(espacio => ({
+          ...espacio,
+          type:
+            tipos.find(tipo => tipo.id === espacio.spaceTypeId)?.name ??
+            'Sin tipo'
         }));
+
         this.cdr.markForCheck();
       },
-      error: (error) => console.error('❌ Error al cargar espacios:', error)
+      error: error => {
+        console.error('Error al cargar espacios:', error);
+      }
     });
   }
 
@@ -94,67 +134,65 @@ export class Reservas implements OnInit {
       estados: this.api.get<Nombrado[]>('api/ReservationStatuses')
     }).subscribe({
       next: ({ reservas, asignaciones, estados }) => {
-        this.reservas = reservas.map(r => {
-          const asignacion = asignaciones.find(a => a.reservationId === r.id);
+        this.reservas = reservas.map(reserva => {
+          const asignacion = asignaciones.find(
+            item => item.reservationId === reserva.id
+          );
+
+          const estado = estados.find(
+            item => item.id === reserva.reservationStatusId
+          );
+
+          const inicio = new Date(reserva.startAt);
+          const fin = new Date(reserva.endAt);
+
           return {
-            id: r.id,
-            customerId: r.customerId,
+            id: reserva.id,
+            customerId: reserva.customerId,
             spaceId: asignacion?.spaceId ?? 0,
-            reservationDate: r.startAt,
-            startTime: this.hora(r.startAt),
-            endTime: this.hora(r.endAt),
+            reservationDate: reserva.startAt,
+            startTime: inicio.toTimeString().slice(0, 5),
+            endTime: fin.toTimeString().slice(0, 5),
             total: asignacion?.unitPrice ?? 0,
-            state: estados.find(e => e.id === r.reservationStatusId)?.name ?? ''
+            state: estado?.name ?? 'pending'
           };
         });
+
         this.reservasFiltradas = this.reservas;
         this.cdr.markForCheck();
       },
-      error: (error) => console.error('❌ Error al cargar reservas:', error)
+      error: error => {
+        console.error('Error al cargar reservas:', error);
+      }
     });
-  }
-
-  private hora(fecha: string): string {
-    return new Date(fecha).toLocaleTimeString('es-BO', {
-      hour: '2-digit', minute: '2-digit', hour12: false
-    });
-  }
-
-  // Busca el estado por nombre y, si no existe, lo crea
-  private obtenerEstado(nombre: string) {
-    return this.api.get<Nombrado[]>('api/ReservationStatuses').pipe(
-      switchMap(estados => {
-        const estado = estados.find(e => e.name === nombre);
-        return estado
-          ? of(estado)
-          : this.api.post<Nombrado>('api/ReservationStatuses', {
-              name: nombre, description: null, state: 'active'
-            });
-      })
-    );
-  }
-
-  obtenerNombreCliente(id: number): string {
-    const c = this.clientes.find(c => c.id === id);
-    return c ? `${c.firstName} ${c.lastName}` : `Cliente #${id}`;
-  }
-
-  obtenerNombreEspacio(id: number): string {
-    return this.espacios.find(e => e.id === id)?.name ?? `Espacio #${id}`;
-  }
-
-  obtenerTipoEspacio(id: number): string {
-    return this.espacios.find(e => e.id === id)?.type ?? '';
   }
 
   buscarReserva(event: Event): void {
     const texto = (event.target as HTMLInputElement).value.toLowerCase();
-    this.reservasFiltradas = this.reservas.filter(r =>
-      String(r.id).includes(texto) ||
-      this.obtenerNombreCliente(r.customerId).toLowerCase().includes(texto) ||
-      this.obtenerNombreEspacio(r.spaceId).toLowerCase().includes(texto) ||
-      r.state.toLowerCase().includes(texto)
-    );
+
+    this.reservasFiltradas = this.reservas.filter(reserva => {
+      const cliente = this.clientes.find(
+        item => item.id === reserva.customerId
+      );
+
+      const espacio = this.espacios.find(
+        item => item.id === reserva.spaceId
+      );
+
+      const nombreCliente = cliente
+        ? `${cliente.firstName} ${cliente.lastName}`.toLowerCase()
+        : '';
+
+      const nombreEspacio = espacio
+        ? `${espacio.name} ${espacio.type}`.toLowerCase()
+        : '';
+
+      return (
+        nombreCliente.includes(texto) ||
+        nombreEspacio.includes(texto) ||
+        reserva.state.toLowerCase().includes(texto)
+      );
+    });
   }
 
   abrirFormulario(): void {
@@ -166,56 +204,71 @@ export class Reservas implements OnInit {
     this.nuevaReserva = reservaVacia();
   }
 
-  seleccionarEspacio(): void {
-    // El total se escribe a mano porque el espacio no tiene precio
-  }
-
   guardarReserva(): void {
-    const n = this.nuevaReserva;
-
-    if (!n.customerId || !n.spaceId || !n.reservationDate ||
-        !n.startTime || !n.endTime || n.total <= 0) {
+    if (
+      !this.nuevaReserva.customerId ||
+      !this.nuevaReserva.spaceId ||
+      !this.nuevaReserva.reservationDate ||
+      !this.nuevaReserva.startTime ||
+      !this.nuevaReserva.endTime
+    ) {
       alert('Completa todos los datos de la reserva.');
       return;
     }
 
-    const inicio = new Date(`${n.reservationDate}T${n.startTime}`);
-    const fin = new Date(`${n.reservationDate}T${n.endTime}`);
+    const startAt = `${this.nuevaReserva.reservationDate}T${this.nuevaReserva.startTime}:00`;
+    const endAt = `${this.nuevaReserva.reservationDate}T${this.nuevaReserva.endTime}:00`;
 
-    if (fin <= inicio) {
-      alert('La hora final debe ser mayor a la inicial.');
-      return;
-    }
+    const reservation = {
+      customerId: this.nuevaReserva.customerId,
+      reservationStatusId: 1,
+      startAt,
+      endAt
+    };
 
-    this.obtenerEstado(n.state).pipe(
-      switchMap(estado =>
-        this.api.post<ReservaApi>('api/Reservations', {
-          customerId: n.customerId,
-          reservationStatusId: estado.id,
-          startAt: inicio.toISOString(),
-          endAt: fin.toISOString(),
-          notes: null
-        })
-      ),
-      switchMap(reserva =>
-        this.api.post('api/ReservationSpaces', {
-          reservationId: reserva.id,
-          spaceId: n.spaceId,
-          unitPrice: n.total
-        })
-      )
-    ).subscribe({
-      next: () => {
-        alert('Reserva guardada correctamente 🎉');
-        this.cerrarFormulario();
-        this.cargarReservas();
-        this.cdr.markForCheck();
+    this.api.post('api/Reservations', reservation).subscribe({
+      next: (reservaCreada: any) => {
+        const reservationId = reservaCreada.id;
+
+        const asignacion = {
+          reservationId,
+          spaceId: this.nuevaReserva.spaceId,
+          unitPrice: this.nuevaReserva.total
+        };
+
+        this.api.post('api/ReservationSpaces', asignacion).subscribe({
+          next: () => {
+            alert('Reserva guardada correctamente 🎉');
+            this.cerrarFormulario();
+            this.cargarReservas();
+          },
+          error: error => {
+            console.error('Error al asignar espacio:', error);
+            alert('La reserva se creó, pero no se pudo asignar el espacio.');
+          }
+        });
       },
-      error: (error) => {
-        console.error('❌ Error al guardar reserva:', error.status, error.error);
-        alert('No se pudo guardar la reserva. Revisa la consola.');
+      error: error => {
+        console.error('Error al guardar reserva:', error);
+        alert('No se pudo guardar la reserva.');
       }
     });
+  }
+
+  obtenerNombreCliente(id: number): string {
+    const cliente = this.clientes.find(item => item.id === id);
+
+    return cliente
+      ? `${cliente.firstName} ${cliente.lastName}`
+      : 'Cliente no encontrado';
+  }
+
+  obtenerNombreEspacio(id: number): string {
+    const espacio = this.espacios.find(item => item.id === id);
+
+    return espacio
+      ? `${espacio.name} - ${espacio.type}`
+      : 'Espacio no encontrado';
   }
 
   get totalReservas(): number {
@@ -223,14 +276,20 @@ export class Reservas implements OnInit {
   }
 
   get reservasPendientes(): number {
-    return this.reservas.filter(r => r.state === 'pending').length;
+    return this.reservas.filter(
+      reserva => reserva.state.toLowerCase() === 'pending'
+    ).length;
   }
 
   get reservasConfirmadas(): number {
-    return this.reservas.filter(r => r.state === 'confirmed').length;
+    return this.reservas.filter(
+      reserva => reserva.state.toLowerCase() === 'confirmed'
+    ).length;
   }
 
-  get reservasCanceladas(): number {
-    return this.reservas.filter(r => r.state === 'cancelled').length;
+  get ingresosReservas(): number {
+    return this.reservas
+      .filter(reserva => reserva.state.toLowerCase() === 'confirmed')
+      .reduce((total, reserva) => total + reserva.total, 0);
   }
 }

@@ -1,23 +1,33 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
 
-interface ProductoBar {
+interface CategoriaProducto {
   id: number;
   name: string;
-  category: string;
+  state: string;
+}
+
+interface ProductoBar {
+  id: number;
+  productCategoryId: number;
+  code: string;
+  name: string;
   description: string;
-  price: number;
+  unit: string;
   stock: number;
+  salePrice: number;
   state: string;
 }
 
 interface ProductoBarNuevo {
+  productCategoryId: number | null;
+  code: string;
   name: string;
-  category: string;
   description: string;
-  price: number;
+  unit: string;
   stock: number;
+  salePrice: number;
   state: string;
 }
 
@@ -29,85 +39,91 @@ interface ProductoBarNuevo {
 })
 export class Bar implements OnInit {
 
+  private readonly api = inject(ApiService);
+  private readonly cdr = inject(ChangeDetectorRef);
+
   productos: ProductoBar[] = [];
   productosFiltrados: ProductoBar[] = [];
+
+  categorias: CategoriaProducto[] = [
+    { id: 2, name: 'Gaseosas', state: 'active' },
+    { id: 3, name: 'Agua', state: 'active' },
+    { id: 4, name: 'Jugos', state: 'active' },
+    { id: 5, name: 'Snacks', state: 'active' },
+    { id: 6, name: 'Comida', state: 'active' },
+    { id: 7, name: 'Otros', state: 'active' }
+  ];
 
   mostrarFormulario = false;
 
   nuevoProducto: ProductoBarNuevo = {
+    productCategoryId: null,
+    code: '',
     name: '',
-    category: '',
     description: '',
-    price: 0,
+    unit: 'Unidad',
     stock: 0,
+    salePrice: 0,
     state: 'active'
   };
-
-  constructor(private api: ApiService) {}
 
   ngOnInit(): void {
     this.cargarProductos();
   }
 
-  // =========================
-  // CARGAR PRODUCTOS
-  // =========================
-
   cargarProductos(): void {
+    this.api.get<any>('api/Products').subscribe({
+      next: respuesta => {
 
-    this.api.get<ProductoBar[]>('api/BarProducts').subscribe({
+        console.log('PRODUCTOS RECIBIDOS:', respuesta);
 
-      next: (data) => {
+        let datos: ProductoBar[] = [];
 
-        this.productos = data;
-        this.productosFiltrados = data;
+        if (Array.isArray(respuesta)) {
+          datos = respuesta;
+        } else if (Array.isArray(respuesta?.data)) {
+          datos = respuesta.data;
+        } else if (Array.isArray(respuesta?.items)) {
+          datos = respuesta.items;
+        }
 
-        console.log('✅ Productos del bar cargados:', data);
+        this.productos = [...datos];
+        this.productosFiltrados = [...datos];
 
+        console.log('TOTAL PRODUCTOS:', this.productos.length);
+
+        this.cdr.detectChanges();
       },
 
-      error: (error) => {
+      error: error => {
+        console.error('ERROR AL CARGAR PRODUCTOS:', error);
 
-        console.error(
-          '❌ Error al cargar productos del bar:',
-          error
-        );
+        this.productos = [];
+        this.productosFiltrados = [];
 
+        this.cdr.detectChanges();
       }
-
     });
-
   }
-
-  // =========================
-  // BUSCAR
-  // =========================
 
   buscarProducto(event: Event): void {
 
-    const input = event.target as HTMLInputElement;
-    const texto = input.value.toLowerCase();
+    const texto = (event.target as HTMLInputElement).value
+      .toLowerCase()
+      .trim();
 
     this.productosFiltrados = this.productos.filter(producto =>
-
       producto.name.toLowerCase().includes(texto) ||
-
-      producto.category.toLowerCase().includes(texto) ||
-
+      (producto.description ?? '').toLowerCase().includes(texto) ||
+      this.obtenerNombreCategoria(producto.productCategoryId)
+        .toLowerCase()
+        .includes(texto) ||
       producto.state.toLowerCase().includes(texto)
-
     );
-
   }
 
-  // =========================
-  // FORMULARIO
-  // =========================
-
   abrirFormulario(): void {
-
     this.mostrarFormulario = true;
-
   }
 
   cerrarFormulario(): void {
@@ -115,149 +131,100 @@ export class Bar implements OnInit {
     this.mostrarFormulario = false;
 
     this.nuevoProducto = {
-
+      productCategoryId: null,
+      code: '',
       name: '',
-      category: '',
       description: '',
-      price: 0,
+      unit: 'Unidad',
       stock: 0,
+      salePrice: 0,
       state: 'active'
-
     };
-
   }
-
-  // =========================
-  // GUARDAR
-  // =========================
 
   guardarProducto(): void {
 
-    console.log(
-      '🔥 SE EJECUTÓ guardarProducto()'
-    );
-
-    console.log(
-      '📤 Datos enviados:',
-      this.nuevoProducto
-    );
-
     if (
-
-      !this.nuevoProducto.name ||
-
-      !this.nuevoProducto.category ||
-
-      this.nuevoProducto.price <= 0 ||
-
+      !this.nuevoProducto.productCategoryId ||
+      !this.nuevoProducto.name.trim() ||
+      this.nuevoProducto.salePrice <= 0 ||
       this.nuevoProducto.stock < 0
-
     ) {
-
-      alert(
-        'Completa correctamente los datos del producto.'
-      );
-
+      alert('Completa correctamente los datos del producto.');
       return;
-
     }
 
-    this.api.post<ProductoBar, ProductoBarNuevo>(
+    const productoParaGuardar = {
+      productCategoryId: this.nuevoProducto.productCategoryId,
+      code: `PROD-${Date.now()}`,
+      name: this.nuevoProducto.name.trim(),
+      description: this.nuevoProducto.description.trim(),
+      unit: 'Unidad',
+      stock: this.nuevoProducto.stock,
+      salePrice: this.nuevoProducto.salePrice,
+      state: this.nuevoProducto.state
+    };
 
-      'api/BarProducts',
+    console.log('ENVIANDO PRODUCTO:', productoParaGuardar);
 
-      this.nuevoProducto
-
+    this.api.post<any, typeof productoParaGuardar>(
+      'api/Products',
+      productoParaGuardar
     ).subscribe({
 
-      next: (productoCreado) => {
+      next: producto => {
 
-        console.log(
-          '✅ PRODUCTO GUARDADO:',
-          productoCreado
-        );
+        console.log('PRODUCTO GUARDADO:', producto);
 
-        alert(
-          'Producto guardado correctamente 🎉'
-        );
+        alert('Producto guardado correctamente 🎉');
 
         this.cerrarFormulario();
 
         this.cargarProductos();
-
       },
 
-      error: (error) => {
+      error: error => {
 
-        console.error(
-          '❌ ERROR AL GUARDAR PRODUCTO:',
-          error
-        );
+        console.error('ERROR AL GUARDAR PRODUCTO:', error);
+        console.error('STATUS:', error.status);
+        console.error('RESPUESTA:', error.error);
 
-        console.error(
-          '📌 Status:',
-          error.status
-        );
-
-        console.error(
-          '📌 Respuesta:',
-          error.error
-        );
-
-        alert(
-          '❌ No se pudo guardar el producto.\n' +
-          'Revisa la consola del navegador.'
-        );
-
+        alert('No se pudo guardar el producto.');
       }
 
     });
-
   }
 
-  // =========================
-  // ESTADÍSTICAS
-  // =========================
+  obtenerNombreCategoria(id: number): string {
+
+    const categoria = this.categorias.find(
+      categoria => categoria.id === id
+    );
+
+    return categoria?.name ?? 'Sin categoría';
+  }
 
   get totalProductos(): number {
-
     return this.productos.length;
-
   }
 
   get productosActivos(): number {
-
     return this.productos.filter(
-
-      producto =>
-        producto.state.toLowerCase() === 'active'
-
+      producto => producto.state?.toLowerCase() === 'active'
     ).length;
-
   }
 
   get stockTotal(): number {
-
     return this.productos.reduce(
-
       (total, producto) =>
-        total + producto.stock,
-
+        total + Number(producto.stock || 0),
       0
-
     );
-
   }
 
   get productosAgotados(): number {
-
     return this.productos.filter(
-
-      producto =>
-        producto.stock === 0
-
+      producto => Number(producto.stock) === 0
     ).length;
-
   }
-
 }

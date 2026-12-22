@@ -1,302 +1,176 @@
+<div class="page-container">
 
-<div class="espacios-page">
-
-  <!-- ENCABEZADO -->
   <div class="page-header">
-
     <div>
       <h1>Espacios</h1>
-      <p>Gestiona los espacios deportivos de Golden Club</p>
+      <p>Administra los espacios disponibles de Golden Club</p>
     </div>
 
-    <button
-      type="button"
-      class="btn-primary"
-      (click)="abrirFormulario()">
-      <span>+</span>
-      Nuevo espacio
+    <button class="btn-primary" (click)="abrirFormulario()">
+      + Nuevo espacio
     </button>
-
   </div>
 
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span class="stat-number">{{ espacios.length }}</span>
+      <span class="stat-label">Total espacios</span>
+    </div>
 
-  <!-- FORMULARIO -->
+    <div class="stat-card">
+      <span class="stat-number">{{ espaciosFiltrados.length }}</span>
+      <span class="stat-label">Disponibles</span>
+    </div>
+  </div>
+
+  <div class="search-container">
+    <input
+      type="text"
+      placeholder="Buscar espacio..."
+      (input)="buscarEspacio($event)"
+    />
+  </div>
+
   @if (mostrarFormulario) {
-
     <div class="form-card">
-
       <div class="form-header">
-
-        <div>
-          <h2>Nuevo espacio</h2>
-          <p>Registra un nuevo espacio en Golden Club</p>
-        </div>
+        <h2>Nuevo espacio</h2>
 
         <button
           type="button"
-          class="btn-cerrar"
+          class="btn-close"
           (click)="cerrarFormulario()">
-          ✕
+          ×
         </button>
-
       </div>
-
 
       <div class="form-grid">
 
-        <!-- NOMBRE -->
         <div class="form-group">
+  <label>Tipo de espacio</label>
 
-          <label>Nombre del espacio</label>
+  <select [(ngModel)]="nuevoEspacio.spaceTypeId">
+    <option [ngValue]="null">
+      Seleccionar tipo
+    </option>
+
+    @for (tipo of tipos; track tipo.id) {
+      <option [ngValue]="tipo.id">
+        {{ tipo.name }}
+      </option>
+    }
+  </select>
+</div>
+
+        <div class="form-group">
+          <label>Nombre</label>
 
           <input
             type="text"
-            placeholder="Ej. Cancha Fútbol 5"
-            [(ngModel)]="nuevoEspacio.name">
-
+            [(ngModel)]="nuevoEspacio.name"
+            placeholder="Ej. Cancha Fútbol 5 #1"
+          />
         </div>
 
-
-        <!-- TIPO -->
         <div class="form-group">
+          <label>Ubicación</label>
 
-          <label>Tipo de espacio</label>
-
-         <select [(ngModel)]="nuevoEspacio.spaceTypeId">
-  <option [ngValue]="null">Seleccionar tipo</option>
-  @for (tipo of tipos; track tipo.id) {
-    <option [ngValue]="tipo.id">{{ tipo.name }}</option>
-  }
-</select>
-
+          <input
+            type="text"
+            [(ngModel)]="nuevoEspacio.location"
+            placeholder="Ej. Sector norte"
+          />
         </div>
 
+        <div class="form-group">
+          <label>Capacidad</label>
+
+          <input
+            type="number"
+            [(ngModel)]="nuevoEspacio.capacity"
+            placeholder="Ej. 10"
+          />
+        </div>
 
         <div class="form-group">
-  <label>Ubicación</label>
-  <input type="text" placeholder="Ej. Sector norte" [(ngModel)]="nuevoEspacio.location">
-</div>
+          <label>Estado</label>
 
-<div class="form-group">
-  <label>Capacidad</label>
-  <input type="number" min="1" placeholder="Ej. 10" [(ngModel)]="nuevoEspacio.capacity">
-</div>
+          <select [(ngModel)]="nuevoEspacio.state">
+            <option value="active">Activo</option>
+            <option value="inactive">Inactivo</option>
+          </select>
+        </div>
 
       </div>
 
-
-      <!-- BOTONES -->
-
       <div class="form-actions">
-
         <button
           type="button"
-          class="btn-cancelar"
+          class="btn-secondary"
           (click)="cerrarFormulario()">
           Cancelar
         </button>
 
         <button
           type="button"
-          class="btn-guardar"
+          class="btn-primary"
           (click)="guardarEspacio()">
           Guardar espacio
         </button>
-
       </div>
-
     </div>
-
   }
 
-
-  <!-- ESTADÍSTICAS -->
-
-  <div class="stats-grid">
-
-    <div class="stat-card">
-
-      <div class="stat-icon">🏟️</div>
-
-      <div>
-        <span>Total espacios</span>
-        <strong>{{ totalEspacios }}</strong>
-      </div>
-
-    </div>
-
-
-    <div class="stat-card">
-
-      <div class="stat-icon">✅</div>
-
-      <div>
-        <span>Espacios activos</span>
-        <strong>{{ espaciosActivos }}</strong>
-      </div>
-
-    </div>
-
-
-    <div class="stat-card">
-
-      <div class="stat-icon">📅</div>
-
-      <div>
-        <span>Disponibles</span>
-        <strong>{{ espaciosDisponibles }}</strong>
-      </div>
-
-    </div>
-
-  </div>
-
-
-  <!-- LISTA -->
-
-  <div class="espacios-card">
+  <div class="table-card">
 
     <div class="table-header">
-
-      <div>
-        <h2>Lista de espacios</h2>
-        <p>Espacios registrados en Golden Club</p>
-      </div>
-
-
-      <div class="search-box">
-
-        <span>🔍</span>
-
-        <input
-          type="text"
-          placeholder="Buscar espacio..."
-          (input)="buscarEspacio($event)">
-
-      </div>
-
+      <h2>Lista de espacios</h2>
     </div>
-
-
-    <!-- TABLA -->
 
     @if (espaciosFiltrados.length > 0) {
 
       <div class="table-container">
-
         <table>
 
           <thead>
-
             <tr>
               <th>ID</th>
-              <th>Espacio</th>
+              <th>Nombre</th>
               <th>Tipo</th>
               <th>Ubicación</th>
               <th>Capacidad</th>
               <th>Estado</th>
             </tr>
-
           </thead>
 
-
           <tbody>
-
             @for (espacio of espaciosFiltrados; track espacio.id) {
-
               <tr>
+                <td>{{ espacio.id }}</td>
+                <td>{{ espacio.name }}</td>
+                <td>{{ espacio.type }}</td>
+                <td>{{ espacio.location || 'Sin ubicación' }}</td>
+                <td>{{ espacio.capacity || '-' }}</td>
 
                 <td>
-                  #{{ espacio.id }}
-                </td>
-
-
-                <td>
-
-                  <div class="espacio-nombre">
-
-                    <div class="avatar">
-                      🏟️
-                    </div>
-
-                    <strong>
-                      {{ espacio.name }}
-                    </strong>
-
-                  </div>
-
-                </td>
-
-
-                <td>
-                  <span class="tipo-badge">
-                    {{ espacio.type }}
-                  </span>
-                </td>
-
-
-                <td>
-                  {{ espacio.location || 'Sin ubicación' }}
-                </td>
-
-
-                <td>
-                  <strong>
-                     {{ espacio.capacity ?? '-' }}
-                  </strong>
-                </td>
-
-
-                <td>
-
                   <span
-                    class="estado"
-                    [class.active]="espacio.state.toLowerCase() === 'active'"
-                    [class.inactive]="espacio.state.toLowerCase() !== 'active'">
-
-                    {{
-                      espacio.state.toLowerCase() === 'active'
-                        ? 'Activo'
-                        : 'Inactivo'
-                    }}
-
+                    class="status"
+                    [class.active]="espacio.state === 'active'">
+                    {{ espacio.state === 'active' ? 'Activo' : 'Inactivo' }}
                   </span>
-
                 </td>
-
               </tr>
-
             }
-
           </tbody>
 
         </table>
-
       </div>
 
-    }
-
-    @else {
+    } @else {
 
       <div class="empty-state">
-
-        <div class="empty-icon">
-          🏟️
-        </div>
-
         <h3>No hay espacios registrados</h3>
-
-        <p>
-          Todavía no existen espacios registrados en Golden Club.
-        </p>
-
-        <button
-          type="button"
-          class="btn-primary"
-          (click)="abrirFormulario()">
-          + Registrar primer espacio
-        </button>
-
+        <p>Registra un nuevo espacio para comenzar.</p>
       </div>
 
     }

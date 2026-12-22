@@ -1,150 +1,307 @@
 <div class="fidelizacion-page">
 
-
   <div class="page-header">
-
     <div>
-
       <h1>Fidelización</h1>
-
-      <p>
-        Gestiona las tarjetas, puntos y niveles de los clientes
-      </p>
-
+      <p>Gestiona las tarjetas y puntos de los clientes</p>
     </div>
 
     <button
       class="btn-primary"
-      (click)="abrirFormulario()">
-
+      (click)="abrirFormulario()"
+    >
       + Nueva tarjeta
-
     </button>
+  </div>
+
+  <div class="stats">
+
+    <div class="stat-card">
+      <div class="stat-icon">💳</div>
+      <div>
+        <span>Total tarjetas</span>
+        <strong>{{ totalTarjetas }}</strong>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">⭐</div>
+      <div>
+        <span>Puntos acumulados</span>
+        <strong>{{ totalPuntos }}</strong>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">🥇</div>
+      <div>
+        <span>Clientes Oro</span>
+        <strong>{{ clientesOro }}</strong>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">🥈</div>
+      <div>
+        <span>Clientes Plata</span>
+        <strong>{{ clientesPlata }}</strong>
+      </div>
+    </div>
 
   </div>
 
+  <div class="toolbar">
+    <input
+      type="text"
+      placeholder="Buscar cliente, tarjeta o nivel..."
+      (input)="buscarFidelizacion($event)"
+    >
+  </div>
 
-  @if (mostrarFormulario) {
+  <div class="table-container">
 
-    <div class="form-card">
+    <table>
 
-      <div class="form-header">
+      <thead>
+        <tr>
+          <th>Cliente</th>
+          <th>N.º tarjeta</th>
+          <th>Puntos</th>
+          <th>Nivel</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        @for (
+          fidelizacion of fidelizacionesFiltradas;
+          track fidelizacion.id
+        ) {
+
+          <tr>
+
+            <td>
+              <strong>
+                {{ fidelizacion.customerName }}
+              </strong>
+            </td>
+
+            <td>
+              {{ fidelizacion.cardNumber }}
+            </td>
+
+            <td>
+              <span class="points">
+                ⭐ {{ fidelizacion.points }}
+              </span>
+            </td>
+
+            <td>
+
+              <span
+                class="level"
+                [class.oro]="
+                  fidelizacion.level
+                    .toLowerCase()
+                    .includes('oro') ||
+                  fidelizacion.level
+                    .toLowerCase()
+                    .includes('gold')
+                "
+                [class.plata]="
+                  fidelizacion.level
+                    .toLowerCase()
+                    .includes('plata') ||
+                  fidelizacion.level
+                    .toLowerCase()
+                    .includes('silver')
+                "
+                [class.bronce]="
+                  fidelizacion.level
+                    .toLowerCase()
+                    .includes('bronce') ||
+                  fidelizacion.level
+                    .toLowerCase()
+                    .includes('bronze')
+                "
+              >
+                {{ fidelizacion.level }}
+              </span>
+
+            </td>
+
+            <td>
+
+              <span
+                class="status"
+                [class.active]="
+                  fidelizacion.state
+                    .toLowerCase() === 'active'
+                "
+              >
+                {{ fidelizacion.state }}
+              </span>
+
+            </td>
+
+          </tr>
+
+        }
+
+        @if (
+          fidelizacionesFiltradas.length === 0
+        ) {
+
+          <tr>
+            <td
+              colspan="5"
+              class="empty"
+            >
+              No hay tarjetas de fidelización registradas.
+            </td>
+          </tr>
+
+        }
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+</div>
+
+@if (mostrarFormulario) {
+
+  <div class="modal-backdrop">
+
+    <div class="modal">
+
+      <div class="modal-header">
 
         <div>
-
           <h2>Nueva tarjeta de fidelización</h2>
-
-          <p>
-            Registra un cliente en el programa Golden Club
-          </p>
-
+          <p>Registra una tarjeta para un cliente</p>
         </div>
 
         <button
-          class="btn-close"
-          (click)="cerrarFormulario()">
-
+          class="close-btn"
+          type="button"
+          (click)="cerrarFormulario()"
+        >
           ×
-
         </button>
 
       </div>
 
-
-      <div class="form-grid">
-
-        <div class="form-group">
-
-          <label>
-            Cliente
-          </label>
-
-          <input
-            type="text"
-            placeholder="Nombre completo del cliente"
-            [(ngModel)]="nuevaFidelizacion.customerName">
-
-        </div>
+      <div class="form">
 
         <div class="form-group">
 
-          <label>
-            ID del cliente
-          </label>
-
-          <input
-            type="number"
-            min="1"
-            placeholder="Ej. 1"
-            [(ngModel)]="nuevaFidelizacion.customerId">
-
-        </div>
-        <div class="form-group">
-
-          <label>
-            Número de tarjeta
-          </label>
-
-          <input
-            type="text"
-            placeholder="GC-000001"
-            [(ngModel)]="nuevaFidelizacion.cardNumber">
-
-        </div>
-
-
-   
-        <div class="form-group">
-
-          <label>
-            Puntos iniciales
-          </label>
-
-          <input
-            type="number"
-            min="0"
-            [(ngModel)]="nuevaFidelizacion.points"
-            (ngModelChange)="actualizarNivel()">
-
-        </div>
-
-
-      
-        <div class="form-group">
-
-          <label>
-            Nivel
-          </label>
+          <label>Cliente</label>
 
           <select
-            [(ngModel)]="nuevaFidelizacion.level">
+            [(ngModel)]="nuevaTarjeta.customerId"
+            (change)="seleccionarCliente()"
+          >
 
-            <option value="Bronce">
-              🥉 Bronce
+            <option [ngValue]="null">
+              Seleccionar cliente
             </option>
 
-            <option value="Plata">
-              🥈 Plata
-            </option>
+            @for (
+              cliente of clientes;
+              track cliente.id
+            ) {
 
-            <option value="Oro">
-              🥇 Oro
-            </option>
+              <option [ngValue]="cliente.id">
+                {{ cliente.firstName }}
+                {{ cliente.lastName }}
+              </option>
+
+            }
 
           </select>
 
         </div>
 
-
-     
         <div class="form-group">
 
-          <label>
-            Estado
-          </label>
+          <label>Número de tarjeta</label>
+
+          <div class="card-number">
+
+            <input
+              type="text"
+              [(ngModel)]="nuevaTarjeta.cardNumber"
+              placeholder="Ej. GC-1234567890"
+            >
+
+            <button
+              type="button"
+              (click)="generarNumeroTarjeta()"
+            >
+              Generar
+            </button>
+
+          </div>
+
+        </div>
+
+        <div class="form-group">
+
+          <label>Nivel de fidelización</label>
 
           <select
-            [(ngModel)]="nuevaFidelizacion.state">
+            [(ngModel)]="nuevaTarjeta.loyaltyLevelId"
+          >
+
+            <option [ngValue]="null">
+              Seleccionar nivel
+            </option>
+
+            @for (
+              nivel of niveles;
+              track nivel.id
+            ) {
+
+              <option [ngValue]="nivel.id">
+                {{ nivel.name }}
+                - {{ nivel.minimumPoints }}
+                puntos
+              </option>
+
+            }
+
+          </select>
+
+          @if (niveles.length === 0) {
+            <small class="error-text">
+              Cargando niveles...
+            </small>
+          }
+
+        </div>
+
+        <div class="form-group">
+
+          <label>Fecha de emisión</label>
+
+          <input
+            type="date"
+            [(ngModel)]="nuevaTarjeta.issuedAt"
+          >
+
+        </div>
+
+        <div class="form-group">
+
+          <label>Estado</label>
+
+          <select
+            [(ngModel)]="nuevaTarjeta.state"
+          >
 
             <option value="active">
               Activa
@@ -160,134 +317,23 @@
 
       </div>
 
-
-   
-      <div class="levels-info">
-
-        <div>
-          🥉 <strong>Bronce</strong>
-          <span>0 - 999 puntos</span>
-        </div>
-
-        <div>
-          🥈 <strong>Plata</strong>
-          <span>1.000 - 1.999 puntos</span>
-        </div>
-
-        <div>
-          🥇 <strong>Oro</strong>
-          <span>2.000+ puntos</span>
-        </div>
-
-      </div>
-
-
-   
-      <div class="form-actions">
+      <div class="modal-actions">
 
         <button
+          type="button"
           class="btn-secondary"
-          (click)="cerrarFormulario()">
-
+          (click)="cerrarFormulario()"
+        >
           Cancelar
-
         </button>
 
         <button
+          type="button"
           class="btn-primary"
-          (click)="guardarFidelizacion()">
-
+          (click)="guardarFidelizacion()"
+        >
           Guardar tarjeta
-
         </button>
-
-      </div>
-
-    </div>
-
-  }
-
-
-  <div class="stats-grid">
-
-    <div class="stat-card">
-
-      <span class="stat-icon">
-        💳
-      </span>
-
-      <div>
-
-        <span class="stat-label">
-          Total tarjetas
-        </span>
-
-        <strong>
-          {{ totalTarjetas }}
-        </strong>
-
-      </div>
-
-    </div>
-
-
-    <div class="stat-card">
-
-      <span class="stat-icon">
-        ⭐
-      </span>
-
-      <div>
-
-        <span class="stat-label">
-          Puntos acumulados
-        </span>
-
-        <strong>
-          {{ totalPuntos }}
-        </strong>
-
-      </div>
-
-    </div>
-
-
-    <div class="stat-card">
-
-      <span class="stat-icon">
-        🥇
-      </span>
-
-      <div>
-
-        <span class="stat-label">
-          Clientes Oro
-        </span>
-
-        <strong>
-          {{ clientesOro }}
-        </strong>
-
-      </div>
-
-    </div>
-
-
-    <div class="stat-card">
-
-      <span class="stat-icon">
-        🥈
-      </span>
-
-      <div>
-
-        <span class="stat-label">
-          Clientes Plata
-        </span>
-
-        <strong>
-          {{ clientesPlata }}
-        </strong>
 
       </div>
 
@@ -295,219 +341,4 @@
 
   </div>
 
-
-  <div class="fidelizacion-card">
-
-    <div class="table-header">
-
-      <div>
-
-        <h2>
-          Clientes fidelizados
-        </h2>
-
-        <p>
-          Consulta los puntos y niveles de cada cliente
-        </p>
-
-      </div>
-
-
-      <div class="search-box">
-
-        <span>
-          🔎
-        </span>
-
-        <input
-          type="text"
-          placeholder="Buscar cliente o tarjeta..."
-          (input)="buscarFidelizacion($event)">
-
-      </div>
-
-    </div>
-
-
-    @if (fidelizacionesFiltradas.length > 0) {
-
-      <div class="table-container">
-
-        <table>
-
-          <thead>
-
-            <tr>
-
-              <th>ID</th>
-
-              <th>Cliente</th>
-
-              <th>Tarjeta</th>
-
-              <th>Puntos</th>
-
-              <th>Nivel</th>
-
-              <th>Estado</th>
-
-            </tr>
-
-          </thead>
-
-
-          <tbody>
-
-            @for (
-              fidelizacion of fidelizacionesFiltradas;
-              track fidelizacion.id
-            ) {
-
-              <tr>
-
-                             <td>
-
-                  #{{ fidelizacion.id }}
-
-                </td>
-
-
-            
-                <td>
-
-                  <div class="cliente-info">
-
-                    <div class="cliente-avatar">
-                      👤
-                    </div>
-
-                    <div>
-
-                      <strong>
-                        {{ fidelizacion.customerName }}
-                      </strong>
-
-                      <small>
-                        Cliente #{{ fidelizacion.customerId }}
-                      </small>
-
-                    </div>
-
-                  </div>
-
-                </td>
-
-
-             
-                <td>
-
-                  <div class="card-number">
-
-                    💳
-                    {{ fidelizacion.cardNumber }}
-
-                  </div>
-
-                </td>
-
-
-               
-                <td>
-
-                  <strong class="points">
-
-                    ⭐ {{ fidelizacion.points }}
-
-                  </strong>
-
-                </td>
-
-
-             
-                <td>
-
-                  @if (fidelizacion.level === 'Oro') {
-
-                    <span class="nivel oro">
-                      🥇 Oro
-                    </span>
-
-                  } @else if (fidelizacion.level === 'Plata') {
-
-                    <span class="nivel plata">
-                      🥈 Plata
-                    </span>
-
-                  } @else {
-
-                    <span class="nivel bronce">
-                      🥉 Bronce
-                    </span>
-
-                  }
-
-                </td>
-
-
-                <!-- ESTADO -->
-                <td>
-
-                  <span
-                    class="estado"
-                    [class.active]="fidelizacion.state === 'active'"
-                    [class.inactive]="fidelizacion.state === 'inactive'">
-
-                    @if (fidelizacion.state === 'active') {
-                      Activa
-                    } @else {
-                      Inactiva
-                    }
-
-                  </span>
-
-                </td>
-
-              </tr>
-
-            }
-
-          </tbody>
-
-        </table>
-
-      </div>
-
-    }
-
-    @else {
-
-      <div class="empty-state">
-
-        <div class="empty-icon">
-          💳
-        </div>
-
-        <h3>
-          No hay clientes fidelizados
-        </h3>
-
-        <p>
-          Registra una tarjeta de fidelización
-          para comenzar.
-        </p>
-
-        <button
-          class="btn-primary"
-          (click)="abrirFormulario()">
-
-          + Registrar primera tarjeta
-
-        </button>
-
-      </div>
-
-    }
-
-  </div>
-
-</div>
+}
